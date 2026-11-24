@@ -102,3 +102,9 @@ the open items that matter — don't dump raw JSON at the user.
 - **State and text:** `PATCH {"state": <uuid>}` with the uuid from `GET /states/` (Backlog, Todo, In Progress, Done, Cancelled); `description_html` is HTML and replaces the whole description, so read it first and append a dated status block.
 - **Create:** `POST /issues/` with `name`, `description_html`, `state`, `priority`, `labels`. **Delete:** `DELETE /issues/<uuid>/` is permanent; verify the state and title before deleting and only when asked.
 - **Practice:** search the board before building a screen (a ticket for the same screen may already exist); move tickets to Done only when the owner says so or the work is submitted and verified; add a status note to each touched ticket.
+
+## Learned on TAPEA-180 and TEWEB-62 (24 Nov 2026)
+
+- **Read the body before judging a ticket.** A title search found TEWEB-62 "Correct the email address", which was wrongly called unrelated; its body was a production email change. Read `description_html` and `comments/` first.
+- **Members and assignees:** `GET /projects/<id>/members/` lists members with ids and display names; `PATCH {"assignees": [<member ids>]}` replaces the whole list (it returns ids, not objects, so re-read the issue to confirm). Comments are `POST /issues/<uuid>/comments/` with `{"comment_html": ...}`.
+- **Done from Backlog:** a PATCH of `state` to the Done uuid works directly; the activity log shows no intermediate states.
