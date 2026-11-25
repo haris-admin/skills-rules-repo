@@ -15,3 +15,12 @@ HandleDispute, 25 Nov 2026. The owner chose to keep built, unreleased tickets In
 5. Report the live counts, with the time read, not what you last set.
 
 Related: `concurrent-session-decision-conflicts.md`.
+
+## Claim what you work on
+
+Owner, 26 Nov 2026 (HandleDispute): "Always claim the tickets so that the other agent doesn't take it over." A state does not say who holds a ticket, and assignees are people.
+
+6. Before starting a ticket, set it In Progress, add the label `claimed:<agent>` and a comment saying who holds it and since when.
+7. Keep the claim while the work is built but unreleased, including while it waits in a queue for an owner step.
+8. Never take, change or merge a ticket that carries another agent's claim. Only the owner or the claiming agent releases it.
+9. Read the labels before picking anything from the Todo queue.
