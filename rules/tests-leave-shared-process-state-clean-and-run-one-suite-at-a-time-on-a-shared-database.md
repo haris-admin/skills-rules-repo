@@ -15,3 +15,12 @@ A new test that records a failure against an in-process limiter or lockout key c
 3. Read the log's summary line and `exit=`, never a background notification, before saying a suite is green.
 4. With one shared test database, one pytest process at a time. When a second implementer is added, give it only work that needs no database (script shim tests), or hand it the database for the whole run and stop running backend tests yourself.
 5. Check a failing test on a clean tree (a second worktree at the base commit, never `git stash` in a shared checkout) before calling it pre-existing.
+
+## Waiting for the database (HandleDispute, 25 Nov 2026)
+
+A session checked for a running suite with `pgrep ...; pytest ...`. The check printed a process and the `;` ran the suite anyway. Later another session renamed and recreated the shared database while a run was going: 17 tests failed with `relation "cases" does not exist`, and all passed on the next run. Two waiting loops that used `pgrep -f 'pytest'` also matched each other's shell command text and blocked each other.
+
+6. The check must block: `while <a suite is running>; do sleep 10; done`, never a check followed by `;`.
+7. Match the real test process (for example the Python process), not any command line that contains the word.
+8. The check and the start are not atomic. Never rename, drop or recreate the shared database without the same check, and say when you did it.
+9. `relation does not exist` across many unrelated tests means the database moved under the run. Re-run before blaming the code.
