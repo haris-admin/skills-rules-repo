@@ -130,6 +130,31 @@ unless the item is clearly one of this session's own temporary files.
 5. Flag follow-ups that depend on external parties (providers, partners). Drafts of
    emails stay drafts; never send.
 
+## Step 5b: Git decisions, stale files and technical debt
+
+Added 25 Nov 2026 from the SonoVantage closeout (owner request). Every closeout does all of this, not only reports `git status`.
+
+1. **Decide the Git status of everything.** For each changed or untracked file (in every worktree of the repo), local branch, worktree and temporary script, record one verdict with a reason: **check in**, **leave** (another session's or owner's work), or **remove**.
+   - Branches: count commits not in the main branch and, with `git cherry <main> <branch>`, patches not in it. Zero missing patches is a removal candidate. Any unique patch means keep unless the owner says otherwise.
+   - Commits and removals still need the authority in the boundary above: ask once, with the list and a recommendation. A push is a separate question.
+2. **Stale files.** Run the stale-document sweep in Step 4. A file with no inbound reference is only a candidate.
+3. **Technical debt and overall position.** Assess the codebase and the project, not only this session: release and operations, security, tests and gates that are skipped or permanently failing, code that specs promise but that does not exist, documents and repository hygiene. Record it in the project's technical debt file (create `docs/technical-debt.md` if none exists), with an id per item, how to check it, the date and the commit assessed. Open with a short overall position. Say what was not assessed.
+4. Point to the debt file from the project's context file and agent rules, so the next session reads it at the start.
+
+## Step 5c: Session performance audit
+
+Added 25 Nov 2026 (owner: "we need to do a full audit as well. How did we perform?"). Do it at every closeout and save it in the project (for example `docs/history/<date>-session-audit.md`). Take facts and counts from the session log, `git log` and the live systems, not from memory.
+
+1. **Asked versus delivered:** every owner request, with delivered, partly or not delivered. Start with a plain verdict on the owner's main goal. A large amount of activity is not delivery.
+2. **Cost:** tool calls, sub-agent dispatches and follow-ups, review rounds, questions put to the owner, repeated or failed work. Say what was not measured.
+3. **Errors and corrections:** wrong or unproven statements, failed commands that mattered, friction caused to the owner.
+4. **Rules:** each important rule as kept, broken or not checked. Name breaches plainly.
+5. **Judgement calls and external actions:** anything done on a broad instruction (commits, deletions, messages sent, accounts used, external writes).
+6. **Release gates:** did the gates and scans run on the exact released commit, and does tooling enforce them? An unenforced gate is a finding.
+7. **What to change:** place each change in a rule, a remaining-work row or a ticket. A lesson written only in the audit is not adopted.
+
+Label it a self-assessment. For high-stakes work, offer an independent blind review.
+
 ## Step 6: Closeout report
 
 Output, concise and skimmable:
@@ -142,9 +167,12 @@ Conflicts:      <found, fixed, escalated>
 Docs updated:   <files, always including the context.md register>
 Docs skipped:   <files and why>
 Cleaned:        <items>   Needs your OK to delete: <items>
+Git decisions:  <check in / leave / remove, with reasons>
 Uncommitted:    <count and summary>   Unpushed commits: <count>
+Technical debt: <file, new or changed ids, overall position in two lines>
 Open decisions: <list or "none">
 Remaining work: <list; also written to the context.md register, say which RW ids>
+Performance:    <audit file, verdict, rules broken>
 Safe to close:  yes / no, because <reason>
 ```
 
