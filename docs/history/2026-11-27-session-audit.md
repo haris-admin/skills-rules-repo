@@ -19,7 +19,7 @@ Nothing has yet been tried on real project code.
 
 ## Cost
 
-- At the count taken during closeout: 33 tool calls (25 shell). No subagents or workflows.
+- At the count taken early in closeout: 33 tool calls (25 shell), before the closeout's later steps. No subagents or workflows. Five structured questions were put to the owner during closeout.
 - 385 headless model calls: 1 smoke test, 192 in the first experiment, 96 in the second, 96 in an accidental repeat.
 - Reported list price for the three batches: about USD 1.66, including about USD 0.41 for the repeat. The smoke test was negligible.
 - Not measured: this session's own token use and elapsed time.
@@ -36,7 +36,7 @@ Nothing has yet been tried on real project code.
 | Rule | Status |
 | :--- | :--- |
 | Report mistakes and what was not done | Kept, apart from error 3 above. |
-| No push, deploy, send or delete without an ask | Kept. No push. One commit, after the owner approved it (below). One in-place edit changed a script in the session's own scratch folder. |
+| No push, deploy, send or delete without an ask | Kept. No push. Two local commits, each after the owner approved it (below). One in-place edit changed a script in the session's own scratch folder. |
 | Do not copy noncommercial code | Kept. The rule was written from the behaviour and our experiment. |
 | Keep raw eval output out of git | Kept. Results are outside the repo. |
 | Model-written test code sandboxed with no network or writes | Kept, with a limit: the sandbox did not restrict file reads or clear the environment. |
@@ -57,7 +57,25 @@ Question (2026-11-27): "Closeout decision 1: the LLM judge work is uncommitted i
 
 Selected: "Commit on this branch (Recommended)": "One local docs commit on feat/addy-agent-skills-intake, where today's other lesson commits are. No branch switch in the shared checkout."
 
-This decides the local commit only. It does not approve a push, the Tap-Ease test set or the hook.
+This decides the local commit only.
+
+Question: "should the next step be an LLM judge trial on real Tap-Ease code? It would use 20 to 30 defects your earlier blind review confirmed, plus a similar number of verified correct changes. The judge would only advise. [...]"
+Selected: "Yes, build it (Recommended)": "Record it as approved for a future session in the Tap-Ease project. Nothing is built during this closeout."
+
+Question: whether to push the 11 local commits to the public repo.
+Selected: "Review, then ask again": "I scan the 10 other commits for secrets and private detail now, report, and ask again before any push."
+After the review, the second question listed operational detail that a push would expose.
+Selected: "Leave unpushed (Recommended)": "Keep all 11 commits local. Record in RW-05 that these details need removing or your acceptance before any push."
+
+Question: "should we trial a hook that stops the implementing agent from editing approved tests? [...]"
+Selected: "Approve the trial": "Record it as approved for a future session: design it first, including how shell writes and legitimate requirement changes are handled."
+
+Question: "Your decisions are now recorded in context.md and the session audit, but these 2 files are uncommitted. [...] Should I add a second local commit for these records? Nothing will be pushed."
+Selected: "Commit locally (Recommended)": "A second docs-only commit with just context.md and the audit file."
+
+## Push review (2026-11-27)
+
+Scope: commit messages and added lines of `a0c86d9` to `f2297bf`. A pattern scan for keys, tokens, URL credentials, cloud ids, IP addresses, email addresses, phone numbers, domains, home paths and UUIDs found nothing that was not already in the pushed tree. Each pattern was shown to match a fake example. The 350 unique added lines outside `README.md` were read; `README.md` rows had the pattern scan only. Removed lines and repeated lines were not read. A pattern scan does not prove that no secret exists.
 
 ## Release gates
 
