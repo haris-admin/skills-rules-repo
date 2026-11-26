@@ -127,6 +127,16 @@ Added 27 Nov 2026 (owner: "review all the open specs, the task, and the actions,
 5. A state that needs the owner (a "done" rule that needs their verification, an abandoned spec, a ticket claimed by another agent or person) is listed with the evidence and asked, not set.
 6. Report counts by state before and after, what moved and why, and what stays open with what is missing.
 
+## Step 3d: Update the project's ticket tracker (every closeout)
+
+Added 27 Nov 2026 (owner: "Update the plane.so tickets as well. Add that to the session-close command"). Applies to Plane.so or whatever tracker the project uses.
+
+1. Do this after Step 3c, from its evidence. Read the live board first; it may have changed since you last read it. Read claim labels: never change a ticket that carries another agent's or person's claim, list it instead.
+2. For every ticket the session touched, and every ticket whose spec or issue changed state: add a short comment with what is true now (merged, released with version and run, verified live and how, what is not verified) and set the state only where the project's rule allows it. A "done only when released and verified" rule is applied as written; when verification is the owner's, ask which tickets move, with the list and a recommendation.
+3. Create missing tickets for new open work (new debt rows, open items, amendments) in the state the project's rules give new tickets.
+4. Use the project's own tracker tool, dry run first, and read what it would write before applying. Never write a temporary script that reads an API key from a secret file when the project forbids it; if the tool cannot do the update safely, say so, record it as debt and hand the update to the owner. A bulk dry run that would write far more than intended is not applied.
+5. Respect rate limits, make reruns idempotent, and report the board counts and every ticket created or moved.
+
 ## Step 4: Clean up
 
 Look at each target before removing it. Present deletions as a list for approval
@@ -196,6 +206,7 @@ Conflicts:      <found, fixed, escalated>
 Recap:          <asked, delivered, live or not>
 Docs updated:   <files, always including AGENTS.md and CONTEXT.md, or why one needed no change>
 Open items:     <each with how to close it and who; time critical first>
+Tracker:        <tickets commented, moved, created; not updated and why; board counts>
 Specs and tasks: <reviewed count; closed and archived this session; moved to the right state; still open with what is missing; asked>
 Worktrees:      <removed, kept and why>
 Stale files:    <removed, kept and why, needing approval>
