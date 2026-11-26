@@ -44,3 +44,7 @@ description: Verification protocol for an orchestrator agent to check a dispatch
 11. **Check that another session is not changing what you are about to verify.** Before merging or re-testing, re-read
    `git log` on the integration branch and look for a running test process. A failure seen while another session moves the
    shared database or the branch is re-run before it is believed.
+
+## Briefing a deploy review (HandleDispute, 26 Nov 2026)
+
+A review of a deploy change checks what it is asked about. Ask explicitly: what runs on the host and with which interpreter version; which steps production has never run; which cloud permissions each call needs and how they differ from the applied infrastructure; what state is left if each step fails; and what the tests fake. Ask the reviewer to assume at least one more failure exists.
