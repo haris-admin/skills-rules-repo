@@ -106,6 +106,16 @@ Rules for what you write:
 - Dates absolute (e.g. 2026-11-05), never "today" or "last week".
 - Future agents pick up from the register, so write each row to stand alone: a fresh agent with no chat history must be able to start it. Reference files, OpenSpec ids and commit hashes, not conversation. Also make sure `AGENTS.md` section 4 (handoff routine) tells new sessions to read the register; add that step if missing.
 
+## Step 3b: Recap and update the project's agent and context documents (every closeout)
+
+Added 27 Nov 2026 (owner: "add the recap and update documentation, updating agents.md and contest.md as well"). Not optional, even when the session feels small.
+
+1. **Recap** in the report, in plain words: what was asked, what was delivered, what is live and what is not.
+2. **Update `AGENTS.md`**: add new standing rules and lessons, and correct lines the session made untrue (versions, "next release", paused or planned states, paths of files that moved or were removed). Keep it rules only and within its size limit.
+3. **Update `CONTEXT.md`** (or the project's context file): current production and branch state, what is in the release and what is not, and an **open items** section. Every open item has: what is open, **how to close it** (concrete steps, commands or files, safe to follow by an agent with no chat history), who does it, and any deadline. Time critical items come first. Verify each "how to close" against the code or the live system before writing it; do not suggest a control or setting without checking it allows that change.
+4. Make `AGENTS.md` point to that open items section.
+5. Re-check old open items: close or rewrite stale ones, keeping the earlier text in an archive file so nothing is dropped silently.
+
 ## Step 4: Clean up
 
 Look at each target before removing it. Present deletions as a list for approval
@@ -117,6 +127,9 @@ unless the item is clearly one of this session's own temporary files.
 - **Stale-document sweep.** List tracked files by last commit date and inbound references (`git log -1 --format=%cs -- <file>`, `grep -rIlF <name>`). Check every document index in `AGENTS.md` and `README` for entries whose target does not exist, and every markdown link for dead targets. Remove only tracked files that are clearly historical, have no live inbound reference and are recoverable from git (for example a progress file stuck on an old version, finished migration prompts, a scratch test), in a local commit, and fix the pointers that named them. List borderline files (duplicates, plans, policy JSON, anything an index or script still cites) for approval instead of deleting.
 - Untracked files: classify as keep (commit), ignore (.gitignore), or delete.
 - Stale branches and worktrees created in the session (`git branch -vv`, `git worktree list`).
+- **Stale work folders (worktrees), every closeout** (added 27 Nov 2026, owner: "Add this stale worktree check into the session closeout as well"). For each worktree of the repo (`git worktree list`), record: processes working inside it (for example `lsof -a -d cwd`), files changed recently, uncommitted changes, patches not on the main branch (`git cherry`), ignored files that are not caches (uploads, logs, databases, keys), and who owns it. A folder is stale when no process uses it, nobody has changed it recently and its work is merged, parked or finished. Remove stale folders when the owner has asked in this turn, otherwise list them and ask once. Removing a folder keeps its branch: before removal, save an uncommitted change on that branch in a clearly marked wip commit, and look at ignored files first. Never remove a folder that another tool or session is using or whose work is waiting to be merged. Deleting a branch is a separate question.
+- **Stale and consumed files, every closeout** (added 27 Nov 2026, owner: "also check that all the stale files or used files which are not in scope and which have already been consumed can be removed as well"). Check the repository, the home folder, the system temp folder and local scratch data for files that have **already been used up or are no longer in scope**: handoff scripts the owner has run, saved plans that were applied (they can hold sensitive state), implementation briefs and ticket snapshots for work that is built and released, superseded drafts, one-off migration or fix scripts, downloaded or generated outputs, test result folders, and old temporary copies. For each, record: consumed or superseded by what, inbound references (by path, file name and folder name), whether a test, build, script, spec or open ticket needs it, and whether Git or another copy can restore it. This session's own consumed temporary files may be removed; list everything else and ask once, unless the owner has asked for stale files to be removed in this turn. Keep anything an open item still needs. A shared temp folder holds other projects' files: remove only what can be attributed to this project, previewing the list first. A temporary script that reads a secret file is deleted and reported as a breach if the project forbids it. After removing tracked files, update the indexes that named them, say which commit holds them, and rerun the document tests.
+- Local databases and anything that is data rather than a file are listed with sizes and removed only with the owner's explicit yes.
 - Anything in the scratchpad directory is disposable; anything in the repo is not
   until checked.
 - Confirm no secrets landed in the working tree (`git diff` scan for key-like strings
@@ -169,7 +182,11 @@ Output, concise and skimmable:
 Changed:        <grouped list>
 Verified:       <commands run and results; what was NOT run>
 Conflicts:      <found, fixed, escalated>
-Docs updated:   <files, always including the context.md register>
+Recap:          <asked, delivered, live or not>
+Docs updated:   <files, always including AGENTS.md and CONTEXT.md, or why one needed no change>
+Open items:     <each with how to close it and who; time critical first>
+Worktrees:      <removed, kept and why>
+Stale files:    <removed, kept and why, needing approval>
 Docs skipped:   <files and why>
 Cleaned:        <items>   Needs your OK to delete: <items>
 Git decisions:  <check in / leave / remove, with reasons>
@@ -183,6 +200,6 @@ Safe to close:  yes / no, because <reason>
 
 "Safe to close" is "no" while any of these is true: unresolved conflicts, failing checks, uncommitted work
 Haris has not chosen to leave, undocumented contract change, unrecorded decision,
-a handoff command not yet confirmed run, or the remaining-work register not updated.
+a handoff command not yet confirmed run, or the remaining-work register not updated, or `AGENTS.md`, `CONTEXT.md` and the open items (each with how to close it) not brought up to date.
 
 Also check before closing a build session (HandleDispute, 17 Nov 2026): scratch worktrees and build branches are removed only after `git merge-base --is-ancestor <branch> <integration-branch>` says merged; a release branch that holds a version bump stays until the owner releases; the shared test database was recreated and the stale one is named to the owner; the shared checkout is back on the branch the owner asked for; and nothing was pushed that the owner did not ask for (`git rev-list --count origin/<branch>..<branch>` is reported).
