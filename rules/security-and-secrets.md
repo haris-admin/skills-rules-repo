@@ -22,3 +22,6 @@ Universal security protocols, secrets hygiene, and credential protection.
 4. **Dependency Scanning & Audits**:
    - Regularly run `npm audit`, `pip audit`, or `cargo audit` to identify and patch vulnerable dependencies.
    - Remove unused dependencies to minimize attack surfaces.
+5. **Environment files**:
+   - Never suggest `cp .env.example .env` without a guard: it overwrites real values. Use `[ -e .env ] || cp .env.example .env`.
+   - A tracked example file holds names with empty values. Put public example values in comments, and enforce this with a test.

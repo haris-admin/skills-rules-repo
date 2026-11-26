@@ -24,3 +24,4 @@ A session checked for a running suite with `pgrep ...; pytest ...`. The check pr
 7. Match the real test process (for example the Python process), not any command line that contains the word.
 8. The check and the start are not atomic. Never rename, drop or recreate the shared database without the same check, and say when you did it.
 9. `relation does not exist` across many unrelated tests means the database moved under the run. Re-run before blaming the code.
+10. After runs by you or a subagent, list leftover processes, containers and listening ports (for example `lsof -a -d cwd` filtered to the worktrees). Orphaned mock servers stayed open for hours (SonoVantage, 26 Nov 2026). Stop only what you can prove you started.
