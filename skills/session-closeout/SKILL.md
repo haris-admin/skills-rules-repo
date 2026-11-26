@@ -116,6 +116,17 @@ Added 27 Nov 2026 (owner: "add the recap and update documentation, updating agen
 4. Make `AGENTS.md` point to that open items section.
 5. Re-check old open items: close or rewrite stale ones, keeping the earlier text in an archive file so nothing is dropped silently.
 
+## Step 3c: Review every open spec, task and action, and record its true state (every closeout)
+
+Added 27 Nov 2026 (owner: "review all the open specs, the task, and the actions, and see which one has been closed in this session. Mark them as closed, and mark those open specs as archived as well. Look for the already implemented open specs as well, and move them to the right box, right state").
+
+1. **List all of them**, not only this session's: every open change or spec (for example `openspec/changes/*`, the spec index), every unticked task in them, every open action (work register, open items, prod issues, tracker tickets).
+2. **Find what is true for each**, with evidence: built on which commit, tests that cite its tasks (run or already run on that code), merged, released (the deployed commit contains it), verified live, or not built, superseded or abandoned. A ticked box, a status field or an index row is a claim: check the code, the tests, `git log` and the live system. Check specs that look open but are already implemented, and specs marked done that are not.
+3. **Move each to its right state** using the project's own states and tracker rules: update the status field, the index row, task ticks (only with evidence), the issue record, the register row and the ticket. Mark as **closed** what was finished, including what this session finished. Mark as **archived** the specs that are closed under the project's rule for done (for example released and verified), in the project's own way of archiving. If the project has no archive convention, mark the state in the index and status field and ask before moving any folder.
+4. **Do not break what depends on a spec:** search tests, scripts, links and tickets for its path before moving or renaming it. Never edit a file whose digest or acceptance is pinned. Keep history: never delete a spec.
+5. A state that needs the owner (a "done" rule that needs their verification, an abandoned spec, a ticket claimed by another agent or person) is listed with the evidence and asked, not set.
+6. Report counts by state before and after, what moved and why, and what stays open with what is missing.
+
 ## Step 4: Clean up
 
 Look at each target before removing it. Present deletions as a list for approval
@@ -185,6 +196,7 @@ Conflicts:      <found, fixed, escalated>
 Recap:          <asked, delivered, live or not>
 Docs updated:   <files, always including AGENTS.md and CONTEXT.md, or why one needed no change>
 Open items:     <each with how to close it and who; time critical first>
+Specs and tasks: <reviewed count; closed and archived this session; moved to the right state; still open with what is missing; asked>
 Worktrees:      <removed, kept and why>
 Stale files:    <removed, kept and why, needing approval>
 Docs skipped:   <files and why>
