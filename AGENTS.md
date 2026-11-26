@@ -156,6 +156,11 @@ name should be re-checked against that project's current setup, not assumed stab
 - Track known gaps in `TECHNICAL_DEBT.md` (dated table: Item / Status / Notes) rather than leaving
   them implicit.
 
+## Session handoff
+
+At the start of a session, read the `Remaining work register` in `context.md` and the open rows in
+`TECHNICAL_DEBT.md`. Update both at closeout.
+
 ## Global TDD mandate
 
 `~/.claude/CLAUDE.md` (Haris's personal, machine-level global instructions — separate from any
