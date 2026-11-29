@@ -101,3 +101,29 @@ implementer being clever, remembering the project, or guessing intent.
 - State whether the test folder touches the shared database, with the file and line as evidence.
 - Move the state with a script that changes only the named tickets; do not use a tracker that also writes comments on other tickets.
 
+## Lessons from grooming a whole backlog (SonoVantage, 30 Nov 2026, 59 tickets)
+
+Result: 14 reached Todo. 45 needed an owner decision, other work, were tracking parents or a closure, or could not be written to the tracker. These steps raise the share that can really be done, and show early what cannot.
+
+**Before drafting anything (triage pass, one cheap pass over every ticket):**
+- Confirm who may pick up tickets today. If the named coordinator's session has ended, every "ready" ticket still waits. Say this first.
+- Sort each ticket: agent can finish the next deliverable now; needs an owner decision; needs other work; tracking parent; likely closure. Tell the owner the counts before spending on drafts. A request to make "all tickets ready" cannot be met when parents and undecided tickets exist: define ready as "every ticket has either a ready card or a written blocker with the exact question".
+- Group the owner questions by how many tickets each unblocks. One decision (a scope freeze, a decision-log location, a coordinator) can matter more than dozens of cards.
+- Check for overlap with tickets already in Todo before writing a card.
+- Claim each ticket before drafting it, not afterwards.
+
+**While writing cards:**
+- Write pickup, claim, tracker-write, work-folder and commit rules **once**, in one shared block, and never restate them in any other section. Duplicated Plane rules caused most failed cold starts.
+- Say which steps are **text to write into a document** and which are **actions to perform**. A small reader mistook one for the other.
+- Never tell the builder to post a comment if a sub-agent may not write to the tracker.
+
+**Checking:**
+- Independent review first, then cold starts. Cold-start two or three cards first, fix shared faults, then run the rest. Running 13 at once repeated one fault 13 times and needed six rounds (about 66 small-model runs).
+- Cold-start prompt: say that deliberate stops are intended, ask for the steps the reader would take, and require a final `VERDICT: CLEAN` or `VERDICT: DOUBT`. Discard a run that describes reading the file instead of the plan.
+
+**Writing to the tracker:**
+- Validate every description against the tool's own safety filter and HTML rules before the write run. If the live tool still refuses a text, stop: do not trim or reword it until it passes (that uses the filter to learn what matched). Leave the ticket unchanged, release the claim and hand it to the owner.
+- Importing the project tool from a checker creates a cache folder in the checkout: use `python3 -B` and check `git status` after.
+- Plan for rate limits (about one ticket every 80 seconds for description, labels, comment and state), make the run resumable, re-check claims and state before each ticket, and verify afterwards with a fresh board read.
+
+**Goals and hooks:** an automatic "goal not met" reminder is not an owner decision. When the rest needs the owner, record why and what would meet it, say so once, and stop. Do not mark anything ready to satisfy it.

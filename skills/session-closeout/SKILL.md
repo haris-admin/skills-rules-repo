@@ -4,7 +4,9 @@ description: >
   End-of-session check-in. Documents the session's changes, updates AGENTS.md
   and the context and progress docs, updates release and API documentation,
   cleans up the repo and temporary handoff files, and lists the work still
-  required before the session can close. Use when asked to "check in", "close
+  required before the session can close. Includes a drift analysis of requirements, design,
+  specs and tickets, the reasons any goal is unmet, stale work folder cleanup, merge back,
+  a release recommendation and, only when asked, the push. Use when asked to "check in", "close
   out", "wrap up", "end the session", "session closeout", or "what is left
   before we stop". Runs regularly. Never commits, pushes, deploys or deletes
   without the explicit ask.
@@ -194,6 +196,68 @@ Added 25 Nov 2026 (owner: "we need to do a full audit as well. How did we perfor
 
 Label it a self-assessment. For high-stakes work, offer an independent blind review.
 
+## Step 3e: Drift analysis (every closeout that touches requirements, specs, tickets or code; always when asked)
+
+Added 30 Nov 2026 (owner: "check into the overall assessment of the design: whether things are meeting the requirement ... and check whether open spec and the tickets of plane.so are aligned Or we got some discrepancies now ... Do a drift analysis, to be exact").
+
+1. **Model:** this is a whole-system assessment. Use the highest-capability model the harness offers (rule `architecture-assessments-use-the-highest-capability-model.md`; method in the `architecture-and-delivery-assessment` skill). Report only: the reviewer edits nothing and calls no tracker or live system. Give it a fresh tracker snapshot taken by the orchestrator.
+2. **Requirements against what is built:** for each requirement family: built, partly built, specified only, or contradicted by a later decision. A ticked task is a claim: sample the code and tests behind ticks, look for built code with unticked tasks, and say what share was sampled.
+3. **Design against code:** architecture, deployment and contract documents against the code and infrastructure files.
+4. **Specs against the tracker:** for every open spec: status label, ticked and unticked counts, mapped ticket and its state. List Done tickets with open work, finished specs with open tickets, ready-state tickets that describe a superseded stack or region, tickets with no spec, specs with no ticket, duplicate ids, and in-progress tickets with no sign of work.
+5. **Records against records:** context file, agent rules, debt register and work register against each other and against the tracker.
+6. **Check the findings:** re-check every high-severity claim yourself before repeating it. Write the discrepancy table (id, severity, what disagrees, evidence, fix, who decides), save it in the project, put the open ids in the register or debt file, and say what was not checked.
+7. Compare with the last drift report: what closed, what is new, what is older than one closeout and still open.
+
+## Step 3f: Record why a goal is not met, and what would meet it
+
+Added 30 Nov 2026 (owner: "update the reason why the goal is unmet and what need to be done to meet the goal. Also record").
+
+For the session's main goal and any standing goal that is not fully met, write in the context file (and the session history): the goal word for word; the measured result (counts with the command or source); each cause, grouped (needs an owner decision, needs other work first, not achievable as worded, tool refused, ran out of budget); for each cause the exact action that clears it, who does it and in what order; and what would still be left after that. Say plainly when the wording cannot be met by any amount of agent work (for example "all tickets ready" when some are tracking parents or need the owner's choice), and propose a measurable goal that can be met. Never mark something done to satisfy a goal or a goal hook.
+
+## Step 4b: Merge back and clean the work folders (only when the owner asks in this turn)
+
+Order, with a check after each step:
+
+1. Record the owner's words as a decision, including any role limit they replace (who may merge).
+2. Look for live work first: processes inside each work folder, the newest commit and file times, tracker claims. If another tool is active, leave its folder and say so.
+3. Save unsaved work as a clearly marked wip commit on that folder's own branch. Never commit another session's edits in a **shared** checkout; list them instead.
+4. Merge one branch at a time into the integration branch, resolve conflicts by reading both sides, renumber duplicate ids, and check the main checkout is clean after each. State that merging approves no draft.
+5. Verify: every branch is zero commits ahead, the diff against the old tip is what you expect (say whether it holds code), and approved files frozen by hash are unchanged.
+6. Remove merged work folders. Keep release or rollback folders the project keeps. Removing a folder keeps its branch; deleting branches and stashes is a separate question.
+7. Sweep for consumed files (Step 4). Delete what this session consumed or what is provably recoverable and unreferenced; list the rest.
+
+## Step 5d: Release readiness and recommendation (every closeout)
+
+1. What is merged but not live, in words a user would notice. Separate documents from code.
+2. What blocks a release: unmerged or unbuilt gate work, open owner decisions, gates not run, version not bumped, no staging.
+3. Give one recommendation, **release** or **do not release**, with the reason and the smallest set of work that would change it. A release or production deploy is never started from a closeout without its own explicit ask. When nothing a user would notice has changed, say so.
+
+## Step 5e: Push to the remote (only when the owner asks in this turn)
+
+1. Read the CI and deploy workflows first and state what the push triggers. "Deploy it to the remote repository" means push; it is not a production deploy. Say which reading you used.
+2. Run the project's gates on the exact commit to be pushed, read each gate's exit code and every SKIP line from the log, and run the style or history gates against the remote base, not only the last commit.
+3. List every commit the push carries (`git log origin/<branch>..<sha>`), push fast-forward only, never force.
+4. Afterwards check the remote heads equal the local ones, the CI result for that commit, and that no deploy run started. Report a red CI plainly.
+5. A second repository (for example the shared skills repository) is pushed only if the ask covers it; if its branch carries other sessions' unpushed commits, do not push, and say so.
+
+## Step 5f: Feed the lessons back into skills and rules
+
+When the session showed that a skill or rule let work fail, change it (or add one) in the shared repository: use your own work folder and branch, commit only your own lines, leave another session's uncommitted edits untouched, run the repository's validator, then apply the same added text to the installed copy and show the two differ only by edits that are not yours.
+
+## Order of work and exit check (run down this list before the report)
+
+- [ ] 1 and 1b: changes and conflicts
+- [ ] 2: verified, with what was not run
+- [ ] 3, 3b, 3c, 3d: documents, recap, agent and context files, specs, tracker
+- [ ] 3e: drift analysis saved, high findings re-checked
+- [ ] 3f: unmet goals recorded with the way to meet them
+- [ ] 4 and 4b: stale files, work folders, merge back (if asked)
+- [ ] 5, 5b, 5c: open decisions, Git decisions, debt, performance audit
+- [ ] 5d: release recommendation
+- [ ] 5e: push and remote checks (if asked)
+- [ ] 5f: skills and rules updated
+- [ ] 6: report
+
 ## Step 6: Closeout report
 
 Output, concise and skimmable:
@@ -218,10 +282,16 @@ Technical debt: <file, new or changed ids, overall position in two lines>
 Open decisions: <list or "none">
 Remaining work: <list; also written to the context.md register, say which RW ids>
 Performance:    <audit file, verdict, rules broken>
+Drift:          <report file; counts by severity; top items; new or still open since last time; not checked>
+Unmet goals:    <goal, result, causes, what would meet it, or "none">
+Merge back:     <branches merged, wip commits, folders removed and kept, or "not asked">
+Release:        <release or do not release, why, smallest work that would change it>
+Push:           <what it triggered, remote heads, CI result, deploy runs, or "not asked">
+Skills, rules:  <changed files, branch, pushed or not>
 Safe to close:  yes / no, because <reason>
 ```
 
-"Safe to close" is "no" while any of these is true: unresolved conflicts, failing checks, uncommitted work
+"Safe to close" is "no" while any of these is true: unresolved conflicts, failing checks (including red CI after a push), a high-severity drift finding that is not recorded with an owner, an unmet goal with no recorded reason, uncommitted work
 Haris has not chosen to leave, undocumented contract change, unrecorded decision,
 a handoff command not yet confirmed run, or the remaining-work register not updated, or `AGENTS.md`, `CONTEXT.md` and the open items (each with how to close it) not brought up to date.
 
