@@ -244,6 +244,18 @@ Order, with a check after each step:
 
 When the session showed that a skill or rule let work fail, change it (or add one) in the shared repository: use your own work folder and branch, commit only your own lines, leave another session's uncommitted edits untouched, run the repository's validator, then apply the same added text to the installed copy and show the two differ only by edits that are not yours.
 
+## Robustness checks added from HandleDispute, 30 Nov 2026
+
+These make steps 3e, 4b, 5d, 5e and 5f harder to pass by accident.
+
+- **Drift, mechanical pass first.** Before any model judgement, compare by script, from a fresh tracker listing and the spec folders: specs with no row in the index's main table; index status or task counts that differ from `tasks.md`; the spec file's own status that contradicts the index; Done tickets whose spec has open tasks; open tickets whose spec is marked released or closed; specs marked unreleased whose merge is already on the production branch; spec ids with several open tickets; titles that name a spec that does not exist; ready labels outside the ready state; ready-state tickets without the label. Check each class for false positives on at least one example before reporting it (a second table in the index, or a brief named after the spec and not the ticket, both produce false alarms).
+- **Merge back, show the evidence per branch:** unique patches (`git cherry`), conflicts (`git merge-tree --write-tree`), and what it would add. "Merge everything" does not cover a branch that only adds failing tests for unbuilt work, an older draft of something already merged, or a stale version bump: leave it, say why, and ask before deleting it.
+- **Documents first, final suite last.** Tests that read documents make every document edit part of the code under test. Finish and commit the documents, then run the full suite once on that commit, on a fresh test database.
+- **A flagged secret is settled before the push.** If any tool said a file holds a value from a secret store, do not trim or bisect the file to learn what matched. Ask whether the same file as already published on the remote is flagged too (one yes or no answer). If that cannot be answered, hold the push and hand it to the owner. Run the same yes or no check over the added lines of everything the push carries.
+- **Leftovers that block the next builder:** stale lock folders and evidence folders that a brief's first step expects to be absent. Remove a lock only after confirming no test process runs, in its own plain command.
+- **Release recommendation needs a reading of the delta,** not the last closeout's list: have an independent reviewer check each unreleased change from requirement to code to test, and recheck every earlier "why not" reason.
+- **Another session may be editing the same skill.** Before editing a shared or installed skill, read the file times and the repository's newest commits on all branches. If it changed in this session's lifetime, build on that commit and add only what is missing.
+
 ## Order of work and exit check (run down this list before the report)
 
 - [ ] 1 and 1b: changes and conflicts

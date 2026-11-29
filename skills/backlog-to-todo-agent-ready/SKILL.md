@@ -127,3 +127,13 @@ Result: 14 reached Todo. 45 needed an owner decision, other work, were tracking 
 - Plan for rate limits (about one ticket every 80 seconds for description, labels, comment and state), make the run resumable, re-check claims and state before each ticket, and verify afterwards with a fresh board read.
 
 **Goals and hooks:** an automatic "goal not met" reminder is not an owner decision. When the rest needs the owner, record why and what would meet it, say so once, and stop. Do not mark anything ready to satisfy it.
+
+## Lessons from a third pass over a large backlog (HandleDispute, 30 Nov 2026, 403 tickets)
+
+Result: eight briefs reached Todo, 400 tickets stayed in Backlog. The earlier passes had already triaged the board.
+
+- **On a repeat pass, do not triage again first. Look for what changed:** owner decisions recorded since the last pass (search the decision files for ticket numbers), drafts saved unfinished, holds that have cleared (re-check them live), and pieces an earlier note called buildable but never ticketed (search the notes for phrases such as "needs no decision" and "ready candidate"). That is where almost all the new ready work was.
+- **Fix stale notes on blocked tickets.** A ticket that still says "needs your decision" after the decision misleads the next agent. Add a dated comment. Know what the tracker tool's description command replaces: it may delete the earlier grooming notes.
+- **A script that breaks product code on purpose** must restore it on a plain kill and a closed terminal (handle SIGTERM and SIGHUP; a `finally` block alone does not run), and must refuse to run unless it is in the right folder, on the right branch, with no other change to the files it breaks. Prove it by killing it while the code is broken. Tool time limits send exactly that kill.
+- **Command blocks extracted from a brief must change into the work folder and check the branch inside a `set -e` subshell** before any git command. A writer's trial ran two commit blocks in the real checkout.
+- **Say the achievable target at the start.** "Every Backlog ticket ready" cannot be met while tickets are parents, delivered, duplicates, claimed by others or waiting for decisions. Offer instead: every ticket has either a ready brief or a written blocker with the exact question or step.
