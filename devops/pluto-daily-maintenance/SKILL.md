@@ -57,7 +57,9 @@ Then write `~/.hermes/reviews/daily/maintenance-{DATE}.json` and report the stat
 
    Normalise CRLF on BOTH sides or every `/mnt/c` file reads as changed. Two classes of result:
    (a) **repairable now** — a skill absent from the repo entirely is a pure ADD: copy it in, run the
-   frontmatter check, then path-scoped `git add -- <paths>` + `git commit -m "..." -- <paths>` + push.
+    frontmatter check (`python3 scripts/validate.py` — repo helpers live under `scripts/`, NOT the root;
+    after ADDING a skill also `python3 scripts/generate_catalog.py` so README's Skills Catalog carries
+    the new row — both validated 2026-11-29: 415 skills / 188 rules, no warnings), then path-scoped `git add -- <paths>` + `git commit -m "..." -- <paths>` + push.
    **A 1/1 diff is NOT a merge — it is one stale line in the repo replaced by the WSL line.** When
    `repo-only` lines are just SUPERSEDED VARIANTS of WSL lines (`Action Bridge (5:15)` vs `(5:17)`,
    `OpenAI Nova` vs `Gemini Kore`), the WSL copy is still the superset and the fix is a straight
@@ -519,7 +521,11 @@ record):
 
 Durable standing faults belong in `~/.hermes/ops/environment.md` (a plain dir, not a repo) as well as
 in this skill — the skill is re-read only when a maintenance run loads it, while environment.md is the
-pointer target every agent can reach.
+pointer target every agent can reach. **Append a dated section on EVERY run, not only when a fault is
+found** (`## YYYY-MM-DD 14:00 — daily maintenance (575918cbc242)`): the reviews JSON alone is invisible
+to other agents, and 2026-11-27 + 2026-11-28 each wrote their JSON but skipped the append, so the file
+read as a silent 3-day gap after 11-26. A finding quoted from environment.md is only as current as its
+last dated heading.
 
 Save detailed results to `~/.hermes/reviews/daily/maintenance-{DATE}.json` with:
 - Skills patched count
