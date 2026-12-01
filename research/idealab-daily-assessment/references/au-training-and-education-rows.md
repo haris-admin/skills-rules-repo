@@ -48,8 +48,8 @@ this is *category populated*, not observed paid demand.
 
 When the row's question is *"what does our own module actually contain"*, the answer is in the repo,
 not behind the 401: **`amlhive1/backend/seeds/training_modules.json`** (main @ 30 Nov 2026) defines
-**6 modules × 12 sections = 72 sections**, including **12 `Real Estate Scenario:` worked cases**
-(2 per module, ~1,700 chars each with an operational response) and **60 quiz questions, 10 per module,
+**6 modules × 12 sections = 72 sections**, including **11 `Real Estate Scenario:` worked cases**
+(1 in Module 1, 2 in each of Modules 2–6; 849–3,061 chars each, mean ≈1,400, with an operational response) and **60 quiz questions, 10 per module,
 80% pass threshold** — scenario-shaped stems (`"A buyer changes purchasing entity twice … What is the
 first action?"`). The evidence chain the hook needs also ships: per-enrolment `completed_at`,
 `renewal_due_date`, certificate, RAG status (amber within 30 days / red overdue) and a CSV export with
@@ -79,7 +79,7 @@ regional variant straight (`/pricing` without `/au/` redirected to the homepage,
 AU vendor — with every other component unchanged. Rank 2 survived by **one point** over #1326531 (73),
 which is a coin-flip, not a ranking: when a re-score lands inside ~1 point of the next row, say so.
 
-**Folded out 2 Dec 2026** on the pre-registered rule below: content ✔ (12 worked scenarios), graded
+**Folded out 2 Dec 2026** on the pre-registered rule below: content ✔ (11 worked scenarios), graded
 assessment ✔ (60 items, 80% pass), effectiveness evidence ✔ (completion/renewal/certificate/export),
 low-price competitor ✔ (A$8.25/seat/mo) — the only residue is **multi-turn conversation practice**,
 which the regulator gives away free. Disposition `fold_into_existing`, entry moved to `history[]` with
