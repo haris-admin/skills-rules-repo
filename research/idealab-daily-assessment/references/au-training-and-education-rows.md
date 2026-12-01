@@ -44,11 +44,47 @@ this is *category populated*, not observed paid demand.
 - **Gap to state explicitly:** route registration is not content depth. Nobody has read the shipped
   module without credentials, so "we already ship scenario exercises" is unproven. Say so.
 
+## The shipped content IS readable without credentials — read `backend/seeds/` (2 Dec 2026)
+
+When the row's question is *"what does our own module actually contain"*, the answer is in the repo,
+not behind the 401: **`amlhive1/backend/seeds/training_modules.json`** (main @ 30 Nov 2026) defines
+**6 modules × 12 sections = 72 sections**, including **12 `Real Estate Scenario:` worked cases**
+(2 per module, ~1,700 chars each with an operational response) and **60 quiz questions, 10 per module,
+80% pass threshold** — scenario-shaped stems (`"A buyer changes purchasing entity twice … What is the
+first action?"`). The evidence chain the hook needs also ships: per-enrolment `completed_at`,
+`renewal_due_date`, certificate, RAG status (amber within 30 days / red overdue) and a CSV export with
+one row per staff member per module (`training.py` T33). Label this **repo evidence at main HEAD**, not
+a live-database read — and say the seed/live gap out loud.
+
+## `llms.txt` is a capability list, not a content spec
+
+`llms.txt` (13,392 B) and `llms-full.txt` (16,114 B) publish the product map and **no module count, no
+scenario detail** — do not try to answer a content-depth question from them. They *are* the right
+place to test a **publication** artefact (e.g. #1035601's ownership line): grep both for
+`ownership|beneficial|ubo|shareholder|graph` and quote the token count.
+
+## A published price can live at a different path than the course pages (correction, 2 Dec 2026)
+
+1 Dec recorded Alpha AML as "demo-gated pricing — no published price". The **course** pages are
+demo-gated; **`alphaamltraining.com/au/pricing/` (200, `lang="en-AU"`) publishes
+A$8.25 per seat per month, billed annually** (~A$99/seat/yr), Standard plan = full course library +
+12-month access + automated reminders + admin dashboard + **training register** + certificates;
+Enterprise = volume discounts, assign by department/role/duties. GST treatment is not stated.
+Rule: before writing "no published price", try `/pricing/`, `/plans/` and `/pricing` — and keep the
+regional variant straight (`/pricing` without `/au/` redirected to the homepage, `lang="en-NZ"`).
+
 ## Scoring shape that resulted
 
 #813498: differentiation **6 → 3** (77 → 74) on the two facts above — free regulator package + a paid
 AU vendor — with every other component unchanged. Rank 2 survived by **one point** over #1326531 (73),
 which is a coin-flip, not a ranking: when a re-score lands inside ~1 point of the next row, say so.
+
+**Folded out 2 Dec 2026** on the pre-registered rule below: content ✔ (12 worked scenarios), graded
+assessment ✔ (60 items, 80% pass), effectiveness evidence ✔ (completion/renewal/certificate/export),
+low-price competitor ✔ (A$8.25/seat/mo) — the only residue is **multi-turn conversation practice**,
+which the regulator gives away free. Disposition `fold_into_existing`, entry moved to `history[]` with
+`prior_rank`/`removed_reason`, remaining entries **renumbered**, and the register bucket moved
+**live 14 → 13 / fold 32 → 33** (recompute the funnel from disk afterwards).
 
 Pre-registered next action kept cheap and credential-free: read `llms-full.txt` for the shipped
 module's actual contents plus Alpha AML's published seat price; if the module already carries ≥3
