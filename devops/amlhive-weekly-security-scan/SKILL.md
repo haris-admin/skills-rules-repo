@@ -227,6 +227,7 @@ while production served `0.50.224` and dev's manifests said `0.50.185`, with the
   free ID and record the history inside the file. Renaming an untracked draft is inside the write
   permission; renaming a **tracked** file is not. The real fix is upstream: drafts must be committed
   with their README rows the week they are produced, or the IDs will keep being eaten.
+- **Carry-forward stop rule (added 1 Dec 2026, month-end rule refresh #7).** A HIGH/CRITICAL re-verified live in **6 consecutive weekly scans** with a draft ready and no owner decision stops being a scan line and moves to the **top of the next briefing** with its issue ID, scan count and the single blocking approval. Evidence: issue-486 (ASIC bulk-sync open to any agency PRINCIPAL, `kyc/asic.py:46`) and issue-487 (GitHub `production` with zero protection rules) reached 11 and 10 consecutive runs in November 2026 — re-reported mid-section every week and never actioned. Keep re-verifying (never drop a live HIGH), but past the 6-scan threshold it leads the report.
 - Outcome is `PASS` only with no HIGH/CRITICAL; otherwise `APPROVAL_REQUIRED`, with exactly one
   concrete question for Haris and the exact next action, owner and recheck date.
 - Never fabricate a remediation: a check run against the wrong account/profile, or an auth 401 caused
