@@ -21,3 +21,12 @@ Tap-Ease, 15 and 16 Nov 2026. (1) `git add -A . ':!backend/.env'` printed a hint
 
 - Trusting "nothing printed" as success.
 - Moving only the staged diff of a half-staged file.
+
+## Lessons 2 Dec 2026 (repository cleanup)
+
+A zsh script held two file lists in plain variables. Both `git add` commands failed ("did not match any files"), the script carried on, and the removal step ran against the previous commit: it deleted a tracked file and reverted uncommitted work. This rule's directive 3 already existed and was not followed.
+
+1. **A step that removes or reverts files is never reachable after a failed step.** Write multi-step git cleanup as a bash script with `set -euo pipefail` and arrays, not as loose lines.
+2. **Prove the commit before removing originals:** the number of files in the commit equals the number in the list, and each content hash matches. Compare against the list you wrote, never against `git show HEAD`, which is some other commit when yours failed.
+3. **If it happens, say so first,** restore tracked files from `HEAD`, and recover uncommitted lines from the writing agent's session log or an earlier diff, then check the status matches the earlier one.
+
