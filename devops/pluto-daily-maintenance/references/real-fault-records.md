@@ -317,7 +317,11 @@ Extracted from `SKILL.md` 2026-11-27 when the file hit the 100,000-char cap (97,
   install over 9p — the same suite is green via the WSL clone `~/code/amlhive1` (see `044c0bc41e31`).
   The 33 git-sync legs all report ✅ and the report file IS written
   (`~/.hermes/research_outputs/weekly-reports/weekly-report-<date>.md`). Escalate only if the ✅/❌ leg
-  composition changes.
+  composition changes.** **2026-12-02: the blocker REASON disappeared — the leg now prints a bare
+  `amlhive1/backend: 0 passed, 0 failed` with no `⚠️ ENVIRONMENT BLOCKER` / `not usable` line.** Same
+  underlying cause (Windows-clone locked deps over 9p), but a 0/0 leg with no reason string is
+  fake-pass-shaped: never read it as "green" or as a new fault, and if a THIRD week passes without the
+  reason line, fix the report writer to emit the blocker text rather than letting a silent skip ride.
 - **`0320d41d6d71` (A2Square Weekly Test Suite, Mon 02:30) has a STEADY standing pattern of 2-3 failures/errors per week — do NOT report as a new incident.** 2026-10-05: 684 passed / 3 failed-errors (`portal_backend_lambda_eventbridge` 649p/1f; `tapease_portal_fastapi_a2square` **0 passed 0 failed 1 error** = collection failure, No Fake Pass Rule; `tapease_frontend_nextjs_prod` `npm ci FAILED: ic, install-clean, isntall-clean` + 35p/1f). 2026-09-28: 685p/2 (portal 1f + the same `npm ci FAILED` line). The `npm ci FAILED: ic, install-clean, isntall-clean` string is npm's did-you-mean output and has recurred across weeks. Escalate only on a change in the COUNT TREND or a new repo component.
  **2026-10-12: composition moved, and the `0 passed, 0 failed, 1 error` leg is ROOT-CAUSED — it is an
  INTERPRETER-availability fault, not a code fault.** `685 passed, 2 failed/errors`:
