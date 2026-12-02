@@ -157,6 +157,12 @@ registers, the failure mode is not an empty field — it is a confident wrong on
   country, locality and even weak name checks while being worthless as a contact source. Curate both a host
   blocklist and directory-shaped path fragments, and keep identity as its own gate; tightening only the
   locality rule never removes them. Treat a 100% hit rate on a first batch as a bug report, not a result.
+- **Gates filter what you COLLECT, not what you already collected.** Every blocklist entry and identity
+  rule added mid-batch applies only to rows fetched after it, so the finished file carries the earlier
+  misses: a run started while only country and locality gates existed still delivered directory, news
+  and government pages after both were tightened. Re-run the FULL gate set over the completed output as
+  its own pass before delivery, report what it removed, and count that residue in the precision figure —
+  otherwise the recipient finds it.
 - **A franchise domain is the group, not the office.** `belleproperty.com` / `harcourts.net` confirm the
   network but tell you nothing about the branch; resolve to the office page before treating it as that
   agency's site, and never quote a group's head-office phone as a branch contact.

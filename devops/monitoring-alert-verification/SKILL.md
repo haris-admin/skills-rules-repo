@@ -256,6 +256,17 @@ waiting, the worker was never scheduled, and the worker ran and failed. Only the
   `--deadline SECONDS` that finishes the item in flight, prints how far it got, and exits 0; set the
   wrapper timeout comfortably ABOVE it. Pair it with per-item locking so the next tick resumes. **A job
   that cannot end cleanly cannot report honestly.**
+- **Prove WHICH account/system you are reading before recording any result — a missing credential can
+  fall through to a different one.** A read-only inventory check written without its profile/tenant flag
+  inherits the tool's `default`, and that default may belong to a different organisation entirely: it
+  answers every question with well-formed data about the wrong estate, so a "0 of X found" from that call
+  is a fake PASS no error message ever contradicts. Run the identity call against the named profile first
+  (`aws sts get-caller-identity --profile <p> --region <r>`) and compare the account id to the one the
+  instruction names; when the named profile does not exist, build it from the env keys the owner already
+  stores (`AWS_*_<NAME>` in the env file, written without echoing values, file `chmod 600`) rather than
+  dropping the flag. **Never let a scope-defining flag degrade to a default** — an absent scope is not a
+  wider scope, it is a different system. Carry the verified account/tenant id in the checker's own output
+  so a later run reading the wrong estate is visible in the record and not only in the diff.
 
 ## Alert-once discipline (standing conditions, baselines, watermarks)
 
