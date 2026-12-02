@@ -198,7 +198,7 @@ live setting and recipient have not been independently verified. Hermes never se
 **When to use:** For a business the backend could not identify at intake (no merchant yet). It is a separate queue from the enrichment jobs and has its own routes; the enrichment routes are unchanged.
 
 **Procedure:**
-1. Poll `POST /api/v1/agent/identity-research/claim` with `{"worker_run_id": "<8 to 64 characters>"}` after the enrichment claim. `204` means no work (it also means only held or closed cases are waiting). `200` returns `job_id`, `lease_token`, `origin_case_id`, `business_name`, `hints` and `lease_expires_at` (skill 9.1 says how to read it).
+1. Poll `POST /api/v1/agent/identity-research/claim` with `{"worker_run_id": "<8 to 64 characters>"}` in the same cycle, right after the enrichment claim (84f: never skip this lane). `204` means no work (it also means only held or closed cases are waiting). `200` returns `job_id`, `lease_token`, `origin_case_id`, `business_name`, `hints` and `lease_expires_at` (skill 9.1 says how to read it).
 2. Research with skills 1 to 4 and 10. Treat `hints` as leads, never facts.
 3. Submit the full report (skill 9), then finish with `/complete`. The outcome is one of `MATCHED`, `AMBIGUOUS`, `NOT_FOUND` or `OVERSEAS_ONLY`, sent through `/complete` with up to five candidates; the backend never links a merchant from it.
 4. The lease is 120 minutes by default and there is no heartbeat route for identity jobs. Read `lease_expires_at`.

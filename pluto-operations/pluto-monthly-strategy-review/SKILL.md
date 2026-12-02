@@ -28,6 +28,16 @@ from month-end evidence; this review supplies strategy priorities. See
    next expected window, escalation note if 2+ consecutive off-window firings) and STOP — no
    evidence gathering, no priorities.
 3. Read the runlog first — it carries the prior month's decisions, escalations, and recheck dates.
+4. **Validate the injected month-end input before using it (added Nov 2026).** The monitor hash flips
+   to `NOT_COMPLETE` every 1st before the month-end job runs, so a fire between 00:00 and ~01:10 can
+   arrive with only the PREVIOUS month's review injected via `context_from`. Require that
+   `~/.hermes/research_outputs/month-end-YYYY-MM.md` for the just-ended month exists **and** that its
+   mtime is within **60 minutes** of this run start. If either check fails: append a DEFERRED record
+   to the runlog and STOP — never refresh rules from a stale injected review.
+   **`no_change (agent run suppressed)` is NOT a completed refresh** — the agent never ran, so it must
+   never be logged as reviewed. Worked example: the 1 Nov 2026 gate fired at 01:00:44 with
+   September's review injected; October's file landed at 01:05, because a timezone-migration catch-up
+   pushed the month-end job from 00:01 AEST to 01:01 AEDT.
 4. Append a FULL REVIEW record when a full review is delivered.
 
 ## Assemble evidence (in order of usefulness)
@@ -56,6 +66,17 @@ Compare: index coverage (GSC URLs ever seen), query visibility (brand vs non-bra
 ## Recommend ≤3 priorities
 
 Ordering: **current regulator change > stale content > missing intent coverage > technical repair**.
+
+**Commercial axis (added Nov 2026):** every review must state **one commercial signal** — agencies,
+users, matters, trials vs active, KYC verified vs pending, and the direction of each. When agencies,
+users and screenings are flat while matters rise, the binding constraint is **acquisition/activation,
+not content**: the priorities must then lead with a commercial action, and content work may not
+consume all three slots. A content-only priority list delivered against a flat commercial month is
+the exact failure this rule exists to prevent.
+
+**Screens metric — define or remove (added 1 Dec 2026, month-end rule refresh #6).** In November 2026 `screens` read exactly **20 every single day for 30 days** while agencies/users/matters moved. A flat constant is a measurement defect, not a business figure. Before quoting it again, either define it (lifetime total? per-agency? which query?) or remove it from the commercial line and record the gap. Never present a flat constant as a result.
+
+**Parse outcome fields positionally (added 1 Dec 2026, month-end rule refresh #9).** When counting outcomes across daily/weekly records, read the labelled `Outcome:` / `**Status:**` value. Never count keyword presence: `DELIVERY_RISK` appears in the enum list printed by every discovery report, and matching it as text inflated the month's genuine-risk count during the November audit.
 
 **Escalation override (added 1 Oct 2026):** an unresolved CMS-publish blocker that survives **three consecutive weekly evidence records** jumps to the **top** of the next monthly review regardless of the ordering above — it is a live public defect, not a stale-content item. The record must name the proven one-write fix path (`backend/scripts/migrate_blog_posts.py --mode update`, which patches page + blog index + sitemap lastmod + both llms files in one PATCH — proven 29 Sep 2026) and state exactly what is blocked on whose approval. Worked example: the 29-July-deadline / prohibited "2-week" / expired-offer cluster was live for 6 weeks with correction copy ready 42 days as at 1 Oct 2026.
 Each priority must carry: evidence gap (measured), recommended action, expected measurable signal
@@ -130,6 +151,13 @@ right this month (measured wins). Deliver the review as the final response — t
   **Archive caveat:** the cleanup cron moves month-end files out of `research_outputs` (Aug 2026's is
   now at `~/.hermes/archive/research/2026/09/month-end-2026-08.md`) — absence there is expected for
   older months, so never treat a missing older file as a defect in its own right.
+- **A retired regulator statistic comes back through derived artifacts, not the article.** Fixing the
+  contract (and even the briefing) does not fix the writer: on 2 Nov 2026 the same withdrawn AUSTRAC
+  "59,370 not enrolled / 40.6%" reappeared simultaneously in `austrac_enrolment_gap.py`'s output
+  ("PARSE FAILED this run", day 10), the 06:30 Tranche-2 checkpoint (printed **with no warning**), and
+  that morning's LinkedIn ideas. When auditing a retired source, grep every *consumer* — script output,
+  checkpoint, briefing, social drafts — not just the public page, and treat a rule refresh with a still
+  unfixed generator as an open defect rather than a closed one.
 - **Watch for timeouts:** the 08-05 off-window run hit `TimeoutError: idle for 603s (limit 600s)`
   waiting for a non-streaming API response and recorded nothing. A timeout on the real first-Monday
   run would silently lose the monthly review — check last_status/executions.db if a month is missing.

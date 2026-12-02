@@ -117,6 +117,11 @@ Combines vector similarity + full-text search + optional AU relevance filter.
 
 **Script:** `~/.hermes/scripts/podcast_ingestor.py`
 **Python venv:** `/tmp/podcast_venv/` (yt-dlp, youtube-transcript-api, psycopg2-binary)
+  - **`/tmp/podcast_venv` also disappears through systemd-tmpfiles, not only reboots** (found gone 19 Nov 2026 with no reboot). The durable pair now lives on the Hermes venv: `~/.hermes/venv/bin/yt-dlp` (2026.10.26) and `youtube_transcript_api` on the same interpreter. Use those for one-off work instead of rebuilding /tmp every time.
+  - **One-off video that is not in the KB:** `python3 ~/.hermes/scripts/fetch_one_transcript.py --video <ID> --out <path>` — tries English, then any track, then translates an available track to English, and exits 3 on a block so "no transcript" is never confused with thin data.
+  - **UNLISTED videos cannot be enumerated.** Channel uploads, all channel playlists and `ytsearch` miss them completely; a session-5-style video reports `availability: unlisted` from yt-dlp metadata. Do not burn turns searching for siblings — the link has to be handed over (usually from program/cohort emails). Report "unlisted, needs the link" rather than "not found".
+  - For a series, the batch path is `~/.hermes/scripts/baa_masterclass_add.py --video <ID> --session <N> --title "<title>"`, which transcribes and creates the Notion page in one command.
+  - **A one-off talk the user hands over is filed in THREE stores, not one** — vault brief + raw transcript, Notion page, Honcho session — and each store is read back before success is reported. Procedure, frontmatter contract, and the cheap way to analyse 100k chars of captions: `references/single-talk-intake.md`.
   - Rebuild if missing: `python3 -m venv /tmp/podcast_venv && /tmp/podcast_venv/bin/pip install yt-dlp youtube-transcript-api psycopg2-binary`
   - Note: `/tmp` is cleared on reboot — the venv will need rebuilding after restarts
 
@@ -127,7 +132,9 @@ The daily ingestion script at `~/.hermes/scripts/podcast_ingestor.py` is designe
 - **Max 3 new episodes per show per run** (not 10 — too aggressive)
 - **5-second delay between transcript downloads** within a show
 - **3-second delay between shows** 
-- **Auto-abort after 5 consecutive transcript failures** — indicates persistent IP block, stops the run to avoid burning quota
+- **Auto-abort is PER-SHOW since 2026-11-23** (was run-wide: `consecutive_failures >= 5` anywhere in the loop
+  `return`ed from `main()` and left every later channel unscanned). A single show with a cluster of
+  caption-lagging fresh uploads therefore killed the whole morning. See "Run-wide abort" below.
 - **Dynamic SINCE_DAYS=7** — only fetches episodes from the last week, computed as `(datetime.now() - timedelta(days=SINCE_DAYS))`
 - **15 videos per channel** max discovery (not 50) — keeps yt-dlp date-fetching fast
 
@@ -138,6 +145,29 @@ instead of declaring success. Without this, a newly registered channel reports `
 retry stops — the row exists, no episodes ever arrive, and nothing looks wrong.
 
 This allows the 4:00 AM ingestion cron to finish with buffer before the 5:02 AM insight extractor.
+
+### Run-wide abort — the 2026-11-23 false-green (FIXED, keep the guard honest)
+
+The 2026-11-23 04:00 run (`d4d77c41f6c0`) reported `status: ok` and ingested **0** episodes while 7 new
+uploads were waiting. `Lenny's` + `All-In` + `Masters of Scale` all had fresh 2026-11-21/22 uploads whose
+captions had not appeared yet (`download_transcript` returns `None`, not an exception, for those), which
+tripped the **run-wide** `consecutive_failures >= 5` guard after show 10 of 39 — the remaining 29 channels
+were never scanned, and the exit code was still 0.
+
+Detection (do this before trusting any "0 new episodes" morning):
+```bash
+# 1. last row inserted, and whether it advances
+psql ... -c "SELECT max(created_at) FROM podcast_kb.episodes;"
+# 2. what the run actually printed — the cron keeps stdout here
+tail -30 ~/.hermes/cron/output/d4d77c41f6c0/$(ls -t ~/.hermes/cron/output/d4d77c41f6c0 | head -1)
+```
+A run that stops mid-list ("🛑 … Stopping" / "Ingested so far: 0") is a stoppage, **not** a quiet Sunday.
+
+Fix (applied 2026-11-23 to `podcast_ingestor.py`): `consecutive_failures` resets per show, and the only
+run-wide stop is `barren_shows >= 6` — six *consecutive shows that had new videos but produced zero
+transcripts*. Recovery: just re-run the script; caption lag resolves within hours and the 3-day lookback
+re-attempts the same videos. The same-day re-run recovered **37 episodes** across all 39 channels, then
+`podcast_chunker.py` → 13 episodes / 321 chunks (thin clips are flagged, not chunked).
 
 ### A just-published episode: captions lag, and the sweep may have run minutes early
 
@@ -314,7 +344,7 @@ When a podcast channel merits its own MemPalace chamber (rather than mixing into
 6. Each episode becomes a ChromaDB document with title, transcript (if available), source URL, and published date
 
 Chambers created this way: `aie-podcast` (aiDotEngineer, 372 episodes, June 2026).
-Scripts: `/tmp/aie_chamber_ingest.py` (main ingestion, newest-first, `--limit` + `--dry-run` flags) and `/tmp/aie_continue.py` (offset-based resumption, accepts `OFFSET LIMIT` args, skips already-ingested episodes). Both auto-abort at 5 consecutive transcript failures.
+Scripts used for that run were one-off `/tmp/aie_chamber_ingest.py` + `/tmp/aie_continue.py` (main ingestion newest-first with `--limit`/`--dry-run`; offset-based resumption, both auto-abort at 5 consecutive transcript failures). **Both are gone — `/tmp` does not survive a reboot.** Do not cite the `/tmp` path as a runnable command: re-ingest a channel with `podcast_ingest_channels.py` (or re-create the helper from this section's spec), and confirm via `scripts/probe_palace_landed.py`.
 
 ## Capture-chain integrity — measure each link before theorising
 
@@ -330,6 +360,10 @@ python3 ~/.hermes/scripts/podcast_capture_audit.py                        # tota
 python3 ~/.hermes/scripts/podcast_capture_audit.py --by-podcast --ledger   # per show + last 60 days
 python3 ~/.hermes/scripts/podcast_capture_audit.py --json                  # machine-readable
 ```
+
+**The audit's integrity counters are only as good as `~/.hermes/cache/scratch/transcript_integrity.jsonl`, and NOTHING schedules the sweep that writes it.** `podcast_transcript_integrity.py` takes ~1.1 s/episode (~55 min for 2 984) and is resumable via `--shard K/N`, so a hand-run covers only what it reached (254 of 2 984 on 2026-11-23). Scratch is pruned after 24 h idle, so the file then disappears — and before the 2026-11-23 fix every bucket defaulted to `0`, printing `content we cannot vouch for: 0 (0.0%)` as an ALL-CLEAR on the same screen as `1895 unreachable`. The audit now prints `UNKNOWN` when the file is missing and divides by `integrity_swept`, not the corpus: **quote the swept denominator** (`68.1% of the 254 swept`, coverage 8.5%) — never the corpus-wide rate — and treat `unreachable by learning` (chunks < 8) as a REACH metric, not a loss rate (57 of those are legitimately short clips, 24 were verified complete). Fragments cluster at exactly 10 000 transcript chars → the store truncates transcripts at 10 k, so the repair is a re-fetch (`podcast_transcript_repair.py`), not re-chunking.
+
+**Landing reconciliation is a standing UNKNOWN, not a zero (added 1 Dec 2026, month-end rule refresh #5).** The reconciliation that proves captured audio/markdown actually *landed* has been paused since September 2026: **441 filter files have no landing status**. Sidecars are still generated (~19.6 MB/day) and that is **not** evidence the mechanism works — it proves the writer runs, not that anything consumed its output. Rules: (a) every review that mentions podcast volume states the reconciliation gap explicitly as **UNKNOWN**; (b) never convert "not observed" into 0 lost, 0 missed or a clean ratio; (c) sidecar/file generation counts are output-volume metrics only — never cite them as delivery or landing evidence.
 
 Read-only, and **exits 1 whenever any episode is unreachable** — so it can be scheduled fail-closed.
 It reports, per link: episodes with a transcript, with any chunks, meeting the reader's `>= 8` chunk
@@ -433,9 +467,16 @@ model family for the verify pass than for the extract pass, and keep the raw leg
 
 ### Pitfalls
 
+- **A time-window query plus an end-of-run state save is a silent-loss pair — fix both halves.** The chamber refresh (`pluto_chamber_refresh.py`) selected episodes with `created_at > now()-24h` and persisted `podcast_ids` only after the whole loop. So a mid-batch timeout (60 s, later 180 s) discarded the record of everything already fed AND left the remainder to age out of the window unfed: measured 2026-11-18, 10 episodes returned, **1 fed into regulatory-ai, 9 lost permanently**, and the very next run honestly reported "Podcast: No new transcripts to process" — a green line over lost work. Rules: persist the seen-id set after EVERY successful feed (not once at the end), and widen the lookback (7 days) because the id set dedupes — a wide window only re-queries, it never re-feeds. Diagnostic: "0 new" immediately after a run that failed mid-batch is a LOSS signal, not an idle queue; query the source directly for rows created in the last week and diff against the recorded ids. **Recovery:** after the fix, run the refresh once by hand (the widened lookback re-selects exactly the dropped rows), then prove each item landed in the STORE — `scripts/probe_palace_landed.py --chamber <name> --probe "<title fragment>"`. Never accept the refresh's own `✅ Fed N new item(s)` line as evidence: it is a SUBMISSION count. The feeder dedupes on `quote_hash` or exact document text and skips items already present, so a re-run over the same day's research file re-counts those items every time while storing nothing new.
 - **`status = 'success'` with zero output is a false green.** An ingest run that reports success while
   writing 0 chunks hides a dead producer for months: assert the stage's own output count and fail
   non-zero on zero. Any "N processed" line must carry the count of what it actually created.
+- **An append-only ledger that can go idle belongs in `state/`, never `cache/scratch`.** Scratch has a 24h
+  IDLE retention, so a queue that drains deletes its own ledger (2026-11-21: `three_filters.jsonl` pruned
+  at 07:40, report returned 1, tick reported a script failure). The router's ledgers now resolve through
+  `scripts/podcast_state.py` to `~/.hermes/state/`; a missing ledger is a red condition, a drained queue is
+  not. Recovery: `scripts/rebuild_three_filters_ledger.py --date YYYY-MM-DD` (see
+  `references/chamber-router.md`).
 - **A rolling-window output is not storage.** A JSON/markdown that keeps only the last N days of
   extracted key points discards everything older on every run. If the user expects to ask about an
   episode weeks later, persist one durable record per episode keyed by episode id.
@@ -581,6 +622,25 @@ at invalidates every episode already attached to it.
 publishes **only `status='locked'` rows** into `~/.hermes/mempalace-inputs/`, which the 06:15 vault sync
 carries into `alexandria/vault/inputs`. It always states the unverified count, so a gap reads as
 *unverified: N*, never as "nothing important in that episode". Silent when it curated nothing.
+
+### The vault podcast tree and its lens views (`podcast_alexandria_export.py`)
+
+`alexandria_sync.py` runs this export before its commit. It writes `vault/podcasts/` in the vault: one
+canonical note per episode, `index/` (by-show, by-lens, coverage) and `lenses/<lens>/<YYYY-MM-DD>.md`
+views built from the router sidecars. Nothing else reads the lens files — they are a derived, regenerable
+projection, which is what makes them safe to exclude from git.
+
+- **Lens views are partitioned DAILY, never monthly.** A monthly rollup grows without bound: one month of
+the `general` lens reached 102 MiB and exceeded GitHub's 100 MiB per-file push limit, so EVERY vault sync
+was rejected (`GH001: Large files detected`) while the commits piled up local-only. The lens dir is now
+gitignored and untracked (`/vault/podcasts/lenses/`) and each file is bounded by one day of episodes.
+- **The export is slow by nature** — it walks thousands of episode notes over the 9p mount, so a 260 s
+foreground run does not finish. Run it via `alexandria_sync.py` (which allows 900 s) or in the background
+with `notify`; do not conclude it is broken because a short run prints nothing.
+- **Changing a derived artefact's partition requires a reconciliation proof.** After switching a rollup
+from month to day, sum the new files' item counts and compare against the old file's own stated total —
+they must match EXACTLY — and only then delete the old artefact. A migration that silently drops items
+produces the same clean-looking directory as a correct one, and the old file is the only witness.
 
 ### Verifying the corpus without wasting money
 
@@ -835,6 +895,7 @@ positional args treats an unrecognised flag (`--help`, `--limit`) as a source na
 work** — you get a live ingest instead of usage text.
 
 ## Reference Files
+- `scripts/probe_palace_landed.py` — prove an item actually landed in a MemPalace chamber (the refresher's "Fed N" line is a submission count; the feeder dedupes and skips silently). Run on `~/.hermes/venv/bin/python3`.
 - `scripts/survey_channels.sh` — live vetting of candidate channels before adding a row (prints each handle's channel_id + 3 newest titles, or NOT FOUND)
 - `references/supabase-schema.md` — Complete DDL for the podcast_kb schema (all 6 tables, indexes, hybrid_search function)
 - `references/podcast-directory-full.md` — All 31 tracked podcasts with YouTube handles, channel IDs, tiers, and RSS feed status
@@ -848,6 +909,7 @@ work** — you get a live ingest instead of usage text.
 - `references/chamber-routing-and-stores.md` — chamber router (build + calibration rules), free-tier pacing/routing model, and the three-stores / palace CONTRACT (queue honesty, NAMED-exception rule, reconcile invariants). Extracted 2026-10-11 to clear the 100k SKILL.md ceiling.
 - `references/scanning-status-report.md` — answering "is the YouTube scanning still running and what did it produce?": the funnel from run logs, the API→yt-dlp fallback health tell, where the insight output lands, and the coverage caveat to state with it
 - `references/transcript-sources-and-fallback.md` — where to get a transcript or summary when the KB is stale (podscripts.co / finance.biggo.com / Apple-Podbean), the freshness query to run first, and the quote-attribution rules (confirm the speaker; check the on-record wording before repeating a paraphrase)
+- `references/single-talk-intake.md` — end-to-end for one supplied video: fetch, cheap structure analysis of a 100k-char transcript (term census → 9-window sampling → ordinal extraction), vault frontmatter/body contract, Notion and Honcho landing, and the read-back checklist
 
 ## The daily pipeline (the chain, and the thing that asserts it)
 

@@ -56,7 +56,7 @@ python3 ~/.hermes/scripts/briefing_improver.py --feedback "A"
 **Schedule:** 20 5 * * * (5:20 AM AEST)  
 **Script:** `briefing_improver.py`
 
-Runs after Action Bridge (5:15 AM) and before Morning Briefing (6:00 AM). Produces internal briefing markdown consumed by the 6AM delivery cron.
+Runs after Action Bridge (5:17 AM) and before Morning Briefing (6:00 AM). Produces internal briefing markdown consumed by the 6AM delivery cron.
 
 ## 7 Portfolio Projects Monitored
 
@@ -76,6 +76,16 @@ Runs after Action Bridge (5:15 AM) and before Morning Briefing (6:00 AM). Produc
 2. When Haris provides feedback (A/B/C choices), tracked in `.briefing_feedback.json`
 3. Next day's briefing adapts: adjusts signal counts, format preferences, checklist depth
 4. 30-day history enables trend detection (which formats get best engagement)
+
+## Decision ageing (added 1 Dec 2026, month-end rule refresh #3)
+
+The briefing's **first content line** after the header is `🔴 **DECISION AGEING** — …`, produced by `~/hermes/scripts/decision_age.py` from `~/.hermes/data/decision_register.json` (in `~/.hermes`, resolved via `Path.home()`). `format_briefing()` calls `ageing_line()` inside a try/except so a missing register can never break the 5:20 run; a failure prints an explicit `⚠️ Decision ageing not checked` line instead of silence.
+
+Rules:
+- Age is measured only from an evidenced `opened` date; an unproven date stays `null` and is reported as **undated**, never guessed. Do not seed a date from a remembered duration without recording `opened_basis`.
+- A passed/equal `deadline` surfaces even when `opened` is unknown ("due today" at zero days).
+- Close a decision by setting `"status": "closed"` in the register — do not delete the row; the history is the point.
+- An empty output means "nothing aged", and a missing/unreadable register must never read as empty.
 
 ## Pitfalls
 

@@ -5,6 +5,12 @@ This is the single instructions (prompt) file for the Hermes worker, paired with
 `backend/app/api/v1/hermes_enrichment.py` and `hermes_enrichment_service.py` (OpenSpec 34, 34a). If the API rejects something this
 file allows, the API wins; report it to the owner.
 
+## Version 2.2 (20 Nov 2026, OpenSpec 84f)
+
+Version 2.2 keeps every rule of version 2.1 and fixes one gap. If you are asked which version you follow, quote this heading.
+
+- **Poll both lanes every cycle.** Version 2.1 polled only the enrichment lane, so identity research jobs waited with no attempt (production read, 20 Nov 2026). The polling loop now claims from `POST /api/v1/agent/identity-research/claim` after the enrichment claim, every cycle, and logs each lane separately. A `204` on one lane never stops the other lane.
+
 ## Version 2.1 (19 Nov 2026, OpenSpec 84e)
 
 Version 2.1 keeps every rule of version 2 and adds three facts. If you are asked which version you follow, quote this heading.
@@ -106,15 +112,20 @@ issue and use `/fail`, and do not put research notes or this score into unrelate
 
 ## Polling loop
 
-1. Every 60 seconds generate a fresh opaque `worker_run_id` (8 to 64 characters) and call
-   `POST /api/v1/agent/merchant-enrichment/claim` on the base URL with JSON `{"worker_run_id":"<opaque-run-id>"}`, header
-   `X-Hermes-Agent-Key: <HANDLEDISPUTE_AGENT_KEY>` and `Content-Type: application/json`.
-2. `204 No Content` means no work (or only held or closed cases are waiting). Log at info level: `Hermes: job queue is empty; sleeping until next poll`. Do no research, make no
-   further claim in that cycle, and sleep until the next poll.
+1. Every 60 seconds generate a fresh opaque `worker_run_id` (8 to 64 characters). Each cycle polls two lanes, in this order:
+   the enrichment lane, `POST /api/v1/agent/merchant-enrichment/claim`, then the identity research lane,
+   `POST /api/v1/agent/identity-research/claim`. Both calls go to the base URL with JSON `{"worker_run_id":"<opaque-run-id>"}`,
+   header `X-Hermes-Agent-Key: <HANDLEDISPUTE_AGENT_KEY>` and `Content-Type: application/json`. Skipping either lane leaves its jobs
+   waiting for ever.
+2. `204 No Content` means no work on that lane (or only held or closed cases are waiting there). Log at info level, naming the lane:
+   `Hermes: enrichment queue is empty; sleeping until next poll` or `Hermes: identity queue is empty; sleeping until next poll`. Do no
+   research and make no second claim on that lane in that cycle. An empty enrichment lane does not end the cycle: still claim from the
+   identity lane. When both lanes are empty, sleep until the next poll.
 3. `200` returns a job: `job_id`, `lease_token`, `merchant_id`, `merchant_name`, `abn`, `candidate_business_email`,
    `candidate_business_phone`, `origin_case_id`, `lease_expires_at`. Keep only the `job_id` and `lease_token` while it is active.
    The lease lasts 10 minutes. For longer work call `POST /api/v1/agent/merchant-enrichment/{job_id}/heartbeat?lease_token=<token>`
-   before it expires. Do not claim another job until this one reaches a terminal outcome.
+   before it expires. Hold one job at a time across both lanes: do not claim from either lane until this one reaches a terminal outcome.
+   A job from the identity lane follows skill 8 (research, report, then `/complete`); log `Hermes: identity job claimed` with the opaque job id.
 4. Finish with exactly one of:
    - `POST /api/v1/agent/merchant-enrichment/{job_id}/complete` with the JSON result below, or
    - `POST /api/v1/agent/merchant-enrichment/{job_id}/fail?lease_token=<token>&error_code=<short_code>` (for example
