@@ -22,7 +22,7 @@ Do not use em dashes in any prose written into docs, commits or messages.
 - This skill edits files and reports. It does NOT commit, push, deploy, send, rotate
   credentials or delete data unless Haris asks for that specific action in this turn.
 - Exception (owner, 3 Dec 2026): local commits of this session's own files by explicit paths are part of the closeout when the project's rules allow local commits or the owner asked to check in (Step 3g). Pushing stays a separate ask.
-- Pushing `main` deploys production. Say so plainly before offering it.
+- Check the project rules for what a push does. In some projects pushing `main` deploys; in others (HandleDispute) it never does and only the owner's manual workflow deploys. State the true effect before offering a push or a deploy.
 - Never print secrets, tokens or fragments of them. Compare with booleans.
 - If dispatching subagents, give each an explicit denial-of-authority clause and verify
   branch state afterwards (`git log origin/<branch>..HEAD --oneline`).
@@ -45,8 +45,8 @@ safely. Escalate the rest as open decisions.
    markers (`<<<<<<<`, `>>>>>>>`) in changed files. Resolve by reading both sides and the
    requirement, never by blindly taking one side. Re-run the touched tests after.
 2. **Behind the remote:** `git fetch`, then `git rev-list --left-right --count origin/<branch>...HEAD`.
-   If behind, integrate (fast-forward or rebase) only when the tree is clean or the changes
-   are safely stashed or committed. Never force anything. Do not push.
+   If behind, integrate only when the tree is clean, using the project's method. Never stash in a shared checkout,
+   never force, never rebase where the project forbids it. Do not push.
 3. **Mixed work in one tree, and sibling checkouts:** `git worktree list` also shows sibling directories of the same repo (for example `<repo>-fix`) that another session may be using. Read their `git status` and `git diff` (never change them) and compare with what was delivered: on 9 Nov 2026 a parallel session held an uncommitted duplicate of the released fix, claiming the same version, that would have conflicted with `master`. Changes from different tasks or sessions sharing the working
    tree. Group files by task and propose separate commits (`git add -p` or explicit paths).
    A fix that unblocks CI is committed on its own, ahead of unrelated feature work.
@@ -57,7 +57,7 @@ safely. Escalate the rest as open decisions.
    code unless the code is wrong, then raise the gap.
 6. **Ignored or untracked docs:** `git check-ignore -v` on every doc you edit. If a doc is
    gitignored, say so in the report, because the edit will not reach other machines.
-8. **A dirty shared checkout that duplicates delivered work.** Before cleaning it, compare every differing file with the delivered branch (`git diff origin/<branch> -- <file>`); in the Tap-Ease 16 Nov 2026 closeout the only real difference was comment and test-name labels in the unstaged half of `MM` files, which a staged-only patch had left behind. Preserve the tree on a local backup branch (commit it), then move the checkout to a clean tracking branch. Do not delete the backup without an OK.
+8. **A dirty shared checkout that duplicates delivered work.** Before cleaning it, compare every differing file with the delivered branch (`git diff origin/<branch> -- <file>`); in the Tap-Ease 16 Nov 2026 closeout the only real difference was comment and test-name labels in the unstaged half of `MM` files, which a staged-only patch had left behind. List the differences and ask before committing or switching anything.
 9. **A production host may run a branch other than the default.** Read `/health` and the box before saying production is up to date; two copies of one change on two branches go in the register as reconciliation debt.
 10. **Another session working right now.** Compare the integration branch log and the shared tracker with what you last read:
    both can change during the closeout. Do not edit documents, switch branches or recreate a shared database while any
@@ -65,7 +65,7 @@ safely. Escalate the rest as open decisions.
    one owns it (rule `one-session-owns-shared-tracker-state-and-re-reads-it-before-reporting.md`).
 7. **Skill and rule copies:** if a skill or rule was edited, make sure the repo copy
    (`skills-rules-repo`) and the installed copy (`~/.claude/skills/...`) are identical
-   (`diff -r`). Resolve in favour of the repo copy, then re-sync.
+   (`diff -r`). Compare both directions, merge text that only one copy holds, ask if they conflict, then re-sync.
 
 Anything that needs a design decision, or where two sources conflict on what is
 required, goes to Step 5 as a structured question. Record both answers.
@@ -88,6 +88,8 @@ required, goes to Step 5 as a structured question. Record both answers.
 ## Step 3: Update documentation
 
 Update only what the session actually changed. Read each file before editing.
+
+Use the project's own files and register where its rules name them (HandleDispute: `CONTEXT.md` section 2, `docs/engineering/current-state.md`, `prod-issues/`). The paths below apply only when it names none.
 
 | Target | Update when |
 |---|---|
@@ -326,3 +328,10 @@ Haris has not chosen to leave, undocumented contract change, unrecorded decision
 a handoff command not yet confirmed run, no handover document for the next agent (Step 3g), or the remaining-work register not updated, or `AGENTS.md`, `CONTEXT.md` and the open items (each with how to close it) not brought up to date.
 
 Also check before closing a build session (HandleDispute, 17 Nov 2026): scratch worktrees and build branches are removed only after `git merge-base --is-ancestor <branch> <integration-branch>` says merged; a release branch that holds a version bump stays until the owner releases; the shared test database was recreated and the stale one is named to the owner; the shared checkout is back on the branch the owner asked for; and nothing was pushed that the owner did not ask for (`git rev-list --count origin/<branch>..<branch>` is reported).
+
+## Lessons from 28 Nov 2026 (HandleDispute)
+
+- If another session has an uncommitted edit in a document you were going to rewrite, leave it, write a new dated closeout file and point the context file at it.
+- Run the full suite on the exact commit you are about to back up or push, even for a docs closeout: on 28 Nov it found two failures from another session's merged work.
+- When the integration branch is red or split, offer a backup branch with a plain statement of what it publishes; do not merge to make it green.
+- Say where unmerged but finished work lives (branch name) in the first section of the context file.
