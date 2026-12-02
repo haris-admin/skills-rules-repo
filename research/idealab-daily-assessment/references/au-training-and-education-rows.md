@@ -90,3 +90,33 @@ Pre-registered next action kept cheap and credential-free: read `llms-full.txt` 
 module's actual contents plus Alpha AML's published seat price; if the module already carries ≥3
 scenario exercises, **fold the row into the existing training module and remove it from the
 shortlist** rather than seating a second training build.
+
+## The CREDENTIAL / CPD register is a sibling family — and it is priced (verified 3 Dec 2026)
+
+Any row shaped like "agent credential watch / licence-expiry register / CPD tracker" (#1496359,
+retired 3 Dec) is a **different product from training content** and screens on three facts:
+
+1. **The obligation sits on our buyer.** NSW Fair Trading CPD page (updated 20 Nov 2026): CPD year
+   **1 Jul – 30 Jun**; class 1/2 licence + certificate-of-registration holders each year; penalty to
+   **$11,000** or suspension. **Supervision Guidelines s 2.4.2** (Property and Stock Agents Act 2002)
+   requires the agency's procedures to include an **annual training plan** aligned to the CPD year and
+   *"a procedure for monitoring and recording in the training plan the licensed agents and certificate
+   holders who have completed their CPD, including by obtaining and reviewing records"*, plus logbook
+   tracking for assistant/class 2 agents.
+2. **The register is served and priced in AU** (pricing pages read, all 200): **TRACit** A$88/agent/yr
+   standard, $120 IC, $150 multi-region incl GST; **accre** TAS A$195/agent/yr (Board-approved units),
+   VIC office A$79/agent/yr with A$395 office minimum; **REA Hub** A$99 / A$249 / A$369 per month per
+   agency (5/40/80 people, never per seat) bundling licence+CPD alerts at 90/60/30/7 days, audit-pack
+   export, policy library and trust accounting; **Sentrient** quote-based with an AML/CTF course.
+   Quote **fetched** prices — a search snippet gave REA Hub $99/189/349 against the page's $99/249/369.
+3. **We cannot claim CPD.** `openspec/changes/35a-training-certificate-enrichment` is `implemented`
+   and deliberately keeps the seal at *"AML/CTF TRAINING · VERIFIED"* — *"deliberately NOT 'Accredited'
+   or 'CPD', which would imply an external accreditation AMLHive does not hold (a misrepresentation
+   risk on a compliance document)"*. NSW's conditions of approval agree: *"All CPD training in the
+   property sector can only be delivered by an approved provider."* Class 1 holders must also complete
+   AUSTRAC's *Smart real estate agent's guide to AML/CTF* (all 3 modules) and retain the evidence.
+
+**Result:** reject as `reject_competitor_core` (or fold) and keep one sales line — *we hold the AML/CTF
+training evidence; your CPD platform holds the register; our certificate is training evidence, not CPD
+credit*. Never propose a CPD/credential register build for agencies we already serve. Gap to state:
+NSW is the only CPD regime verified; competitors' capability claims are their own pages, no trial run.
