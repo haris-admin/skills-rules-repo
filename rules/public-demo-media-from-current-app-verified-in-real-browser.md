@@ -20,3 +20,14 @@ Applies to any demo video, screenshot set or walkthrough shown on a public site 
 ## Verification
 
 A browser script against the live URL prints duration, size, `error: null`, cue count and the post-jump time.
+
+## Changing the words is not enough: check the pictures (HandleDispute, 25 Nov 2026)
+
+A wording fix for narration and captions was scoped. The frames were three weeks old and still showed the dropped time promise, banned role words, old case number prefixes, an old brand name in a diagram and a developer badge.
+
+- On any wording change, view every frame first. Put the picture question to the owner with the wording question.
+- Capture from a local run on a temporary database with a fictional business and customer, mock email and live providers off. Drop that database afterwards.
+- A page that embeds the video itself will put old frames inside the new ones: scroll past it.
+- View a contact sheet before replacing frames, and again from frames sampled out of the finished video.
+- Anything hidden or framed out of a shot is stated, and the app's own wrong wording is reported, not silently covered.
+- Prove unchanged narration clips by hash.

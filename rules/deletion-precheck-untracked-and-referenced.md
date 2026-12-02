@@ -40,3 +40,12 @@ grep -r "x.md" docs/        # misses .hermes/ and other non-docs directories
 - After deleting, grep again for the removed filename and confirm zero live references.
 - Confirm `git status` shows only the intended deletions and the link fixes.
 - If paired with a Cursor rule, update `cursor-rules/deletion-precheck-untracked-and-referenced.mdc` to match.
+
+## An approval covers what the question described (HandleDispute, 25 Nov 2026)
+
+The owner approved deleting "backend/uploads (108 MB, local test uploads)". Looking inside first showed that almost all of the 108 MB was the local ClamAV signature database, mounted by a running container. The test uploads were 56 KB. Only they were deleted. In the same cleanup, dropping every old test database would have removed the only copies at the schema version a pending migration rehearsal needed.
+
+- List the contents and sizes **before** writing the question, so the description is true.
+- If the contents differ from the description, delete only what was described, keep the rest and say so.
+- Check container mounts and open files under the folder.
+- Before dropping old databases or backups, check whether a pending task needs one of them as its input.

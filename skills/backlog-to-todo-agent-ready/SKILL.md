@@ -91,3 +91,49 @@ implementer being clever, remembering the project, or guessing intent.
 - [ ] A cold-start test by a small model passed twice, with no unsure items.
 - [ ] Decisions are recorded verbatim, with the question and the selected option.
 - [ ] State is Todo, labels `agent-ready` and one tier label are set, and the comment records the evidence.
+
+## Lessons from four cold-start checks (HandleDispute, 23 Nov 2026)
+
+- A cold-start reader finds real defects: an edit whose BEFORE block stops one line early (it would delete the lines after it), pytest ids that do not exist (parametrised timedelta ids are `delta0`, not the value), a cited file that does not exist, a contradiction between "one line only" and the lines the edit adds, and a log path that breaks the session's scratchpad rule. Fix each and repeat the check on the changed text.
+- Copy BEFORE blocks from the real file in the worktree, never from memory, and keep the line that follows the block.
+- A ticket that is second or third in a sequence has a preflight that stops until the earlier commit exists. That is intended; say so in one sentence so the reader does not count it as a defect.
+- If a probe settles a doubt (does the shell run the EXIT trap on SIGTERM), run the probe and write the result in the ticket instead of leaving a question.
+- State whether the test folder touches the shared database, with the file and line as evidence.
+- Move the state with a script that changes only the named tickets; do not use a tracker that also writes comments on other tickets.
+
+## Lessons from grooming a whole backlog (SonoVantage, 30 Nov 2026, 59 tickets)
+
+Result: 14 reached Todo. 45 needed an owner decision, other work, were tracking parents or a closure, or could not be written to the tracker. These steps raise the share that can really be done, and show early what cannot.
+
+**Before drafting anything (triage pass, one cheap pass over every ticket):**
+- Confirm who may pick up tickets today. If the named coordinator's session has ended, every "ready" ticket still waits. Say this first.
+- Sort each ticket: agent can finish the next deliverable now; needs an owner decision; needs other work; tracking parent; likely closure. Tell the owner the counts before spending on drafts. A request to make "all tickets ready" cannot be met when parents and undecided tickets exist: define ready as "every ticket has either a ready card or a written blocker with the exact question".
+- Group the owner questions by how many tickets each unblocks. One decision (a scope freeze, a decision-log location, a coordinator) can matter more than dozens of cards.
+- Check for overlap with tickets already in Todo before writing a card.
+- Claim each ticket before drafting it, not afterwards.
+
+**While writing cards:**
+- Write pickup, claim, tracker-write, work-folder and commit rules **once**, in one shared block, and never restate them in any other section. Duplicated Plane rules caused most failed cold starts.
+- Say which steps are **text to write into a document** and which are **actions to perform**. A small reader mistook one for the other.
+- Never tell the builder to post a comment if a sub-agent may not write to the tracker.
+
+**Checking:**
+- Independent review first, then cold starts. Cold-start two or three cards first, fix shared faults, then run the rest. Running 13 at once repeated one fault 13 times and needed six rounds (about 66 small-model runs).
+- Cold-start prompt: say that deliberate stops are intended, ask for the steps the reader would take, and require a final `VERDICT: CLEAN` or `VERDICT: DOUBT`. Discard a run that describes reading the file instead of the plan.
+
+**Writing to the tracker:**
+- Validate every description against the tool's own safety filter and HTML rules before the write run. If the live tool still refuses a text, stop: do not trim or reword it until it passes (that uses the filter to learn what matched). Leave the ticket unchanged, release the claim and hand it to the owner.
+- Importing the project tool from a checker creates a cache folder in the checkout: use `python3 -B` and check `git status` after.
+- Plan for rate limits (about one ticket every 80 seconds for description, labels, comment and state), make the run resumable, re-check claims and state before each ticket, and verify afterwards with a fresh board read.
+
+**Goals and hooks:** an automatic "goal not met" reminder is not an owner decision. When the rest needs the owner, record why and what would meet it, say so once, and stop. Do not mark anything ready to satisfy it.
+
+## Lessons from a third pass over a large backlog (HandleDispute, 30 Nov 2026, 403 tickets)
+
+Result: eight briefs reached Todo, 400 tickets stayed in Backlog. The earlier passes had already triaged the board.
+
+- **On a repeat pass, do not triage again first. Look for what changed:** owner decisions recorded since the last pass (search the decision files for ticket numbers), drafts saved unfinished, holds that have cleared (re-check them live), and pieces an earlier note called buildable but never ticketed (search the notes for phrases such as "needs no decision" and "ready candidate"). That is where almost all the new ready work was.
+- **Fix stale notes on blocked tickets.** A ticket that still says "needs your decision" after the decision misleads the next agent. Add a dated comment. Know what the tracker tool's description command replaces: it may delete the earlier grooming notes.
+- **A script that breaks product code on purpose** must restore it on a plain kill and a closed terminal (handle SIGTERM and SIGHUP; a `finally` block alone does not run), and must refuse to run unless it is in the right folder, on the right branch, with no other change to the files it breaks. Prove it by killing it while the code is broken. Tool time limits send exactly that kill.
+- **Command blocks extracted from a brief must change into the work folder and check the branch inside a `set -e` subshell** before any git command. A writer's trial ran two commit blocks in the real checkout.
+- **Say the achievable target at the start.** "Every Backlog ticket ready" cannot be met while tickets are parents, delivered, duplicates, claimed by others or waiting for decisions. Offer instead: every ticket has either a ready brief or a written blocker with the exact question or step.

@@ -76,3 +76,7 @@ because `dev` is shared.)
   discipline, never a bare `git commit`
 - `docs/agent_rules/commit-message-quality.md` — commits as evidence
 - `docs/agent_rules/pre-checkin-definition-of-done.md` — what must be true before any commit
+
+## Ids in a shared register (HandleDispute, 25 Nov 2026)
+
+Two sessions each added a row with the same next free register id within minutes. Re-read the file and its "next free id" line immediately before writing, check after writing that each id appears once, and when another session's uncommitted row holds the id, keep theirs word for word and renumber yours.
