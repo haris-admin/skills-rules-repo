@@ -21,6 +21,7 @@ Do not use em dashes in any prose written into docs, commits or messages.
 
 - This skill edits files and reports. It does NOT commit, push, deploy, send, rotate
   credentials or delete data unless Haris asks for that specific action in this turn.
+- Exception (owner, 3 Dec 2026): local commits of this session's own files by explicit paths are part of the closeout when the project's rules allow local commits or the owner asked to check in (Step 3g). Pushing stays a separate ask.
 - Pushing `main` deploys production. Say so plainly before offering it.
 - Never print secrets, tokens or fragments of them. Compare with booleans.
 - If dispatching subagents, give each an explicit denial-of-authority clause and verify
@@ -256,6 +257,22 @@ These make steps 3e, 4b, 5d, 5e and 5f harder to pass by accident.
 - **Release recommendation needs a reading of the delta,** not the last closeout's list: have an independent reviewer check each unreleased change from requirement to code to test, and recheck every earlier "why not" reason.
 - **Another session may be editing the same skill.** Before editing a shared or installed skill, read the file times and the repository's newest commits on all branches. If it changed in this session's lifetime, build on that commit and add only what is missing.
 
+## Step 3g: Handover document, clean check-in, or a plain "not closed" (every closeout)
+
+Added 3 Dec 2026 (owner, HandleDispute: "Add these steps into the session close that we do the recap: we update the context.md and agents.md, and we create a handover document for the next agent to pick up. We create instructions for that as well, clear instructions on where we are at and what's happening from the agent point of view. We should also include more generic controlling, covering everything that we want to tell to the next agent. Additionally, we should clean up the repo and make it ready for checking in, or at least check it in locally if required. If that is not possible, then session closed to restart and tell us what activity needs to be done to actually get these things closed out."). The last sentence is my reading of voice text: when the check-in is not possible, the session is reported as not closed, with the activities that would close it.
+
+1. **Recap** (Step 3b) and **update `CONTEXT.md` and `AGENTS.md`** (Step 3b): correct every line the session made untrue (production version, branch state, "next" items) and point `AGENTS.md`'s start-here section at the new handover.
+2. **Write a new handover document** in the project's handover folder (HandleDispute: `docs/handover/<date>-<topic>.md`), written for an agent with no chat history. It has these sections, in this order:
+   - **How to use this document (the agent's instructions):** read order, then stop reading; check the live state first (`git status`, `git fetch`, `git log origin/<branch>..<branch>`, `git worktree list`, tracker claims); one job per session; ask the owner one decision at a time with a recommendation and record the answer verbatim; quote the file and line behind every code fact.
+   - **Where we are:** production version and commit (and how it was checked), the integration branch and how far ahead or behind, other sessions working in the same checkout, worktrees and branches left and why, the checks run on which commit and what was not run.
+   - **Waiting for the owner:** a table of what, how (the exact command or screen action) and the record id.
+   - **Jobs for the next agent, in order:** each with the files to read, the exact commands, the stop points and what "done" looks like.
+   - **Generic controls:** the project's authority boundary (no push, merge, deploy, workflow, live message or secret without the owner's word), tracker writes only through the project's tool with a dry run first, test first and red for the right reason, read logs and exit lines and never a background notice, pathspec commits with `git show --stat HEAD`, never commit another session's files, the project's words and style rules.
+   - **Traps** found in this session, and a **paste-in message** for the next session.
+   Point the context file's start section at it and say which older handover it replaces.
+3. **Clean up the repository and check in locally.** Remove this session's scratch worktrees after saving any unique work as a clearly marked wip commit on its own branch; remove this session's consumed temporary files; leave other sessions' files untouched. Commit this session's documents and code locally by explicit paths when the project's rules allow local commits (HandleDispute AGENTS 5.1) or the owner asked to check in; then `git status --short` must show only other sessions' files. A push is a separate question.
+4. **If a clean check-in is not possible** (another session's uncommitted edits in the same file, a failing check, a suite still running, a tracker or tool refusal, an owner step outstanding), say plainly that the session is **not closed**. List each remaining activity with the exact command or action, who does it, what it unblocks and where it is recorded (handover section "Waiting for the owner" or "Jobs"), and set "Safe to close" to no.
+
 ## Order of work and exit check (run down this list before the report)
 
 - [ ] 1 and 1b: changes and conflicts
@@ -268,6 +285,7 @@ These make steps 3e, 4b, 5d, 5e and 5f harder to pass by accident.
 - [ ] 5d: release recommendation
 - [ ] 5e: push and remote checks (if asked)
 - [ ] 5f: skills and rules updated
+- [ ] 3g: handover document written, repository clean and checked in locally, or a plain "not closed" with the activities that close it
 - [ ] 6: report
 
 ## Step 6: Closeout report
@@ -305,6 +323,6 @@ Safe to close:  yes / no, because <reason>
 
 "Safe to close" is "no" while any of these is true: unresolved conflicts, failing checks (including red CI after a push), a high-severity drift finding that is not recorded with an owner, an unmet goal with no recorded reason, uncommitted work
 Haris has not chosen to leave, undocumented contract change, unrecorded decision,
-a handoff command not yet confirmed run, or the remaining-work register not updated, or `AGENTS.md`, `CONTEXT.md` and the open items (each with how to close it) not brought up to date.
+a handoff command not yet confirmed run, no handover document for the next agent (Step 3g), or the remaining-work register not updated, or `AGENTS.md`, `CONTEXT.md` and the open items (each with how to close it) not brought up to date.
 
 Also check before closing a build session (HandleDispute, 17 Nov 2026): scratch worktrees and build branches are removed only after `git merge-base --is-ancestor <branch> <integration-branch>` says merged; a release branch that holds a version bump stays until the owner releases; the shared test database was recreated and the stale one is named to the owner; the shared checkout is back on the branch the owner asked for; and nothing was pushed that the owner did not ask for (`git rev-list --count origin/<branch>..<branch>` is reported).
