@@ -486,6 +486,15 @@ model family for the verify pass than for the extract pass, and keep the raw leg
 - **Never match short acronyms with bare substring `ILIKE`.** `transcript_text ILIKE '%AMA%'` matches
   *Amazon* (and "drama", "Kamath"); an episode search that silently returns unrelated rows reads as
   "no such episode". Anchor with a word-boundary regex (`~* '\mAMA\M'`) or search the title.
+- **A corpus sweep for a tool or capability name returns PROSE, not captures.** Grepping the vault for
+  `semgrep|codeql|trivy|nuclei|promptfoo|garak` hits any note that merely *mentions* the word — biology
+  "nuclei", the mineral "pyrite" — and a count of hits reads as "we already captured this framework"
+  when we captured nothing. Before reporting coverage, OPEN the top files and check the claim: a capture
+  is a note that states what the tool does and how to run it, not a note containing the string.
+- **Sweep with ONE ripgrep pass, never a bash loop over `/mnt/c`.** N sequential `grep -r` invocations
+  across the 9p vault mount blow the 300 s tool timeout and return nothing (22 terms was enough to do
+  it). Use the search tool once with an alternation pattern (`semgrep|codeql|…`) and `output_mode=count` —
+  a single traversal, sorted by hit count, which is also the signal you actually wanted.
 - **Aggregate-in-`GROUP BY` fails in psql.** `to_char(created_at,'YYYY-MM') || count(*) ... GROUP BY 1`
   errors with "aggregate functions are not allowed in GROUP BY"; bucket in a subquery and concatenate
   outside it.
