@@ -178,6 +178,12 @@ commits by the same session.
   copy (verified 2026-09-18: upstream's new `amlhive-asic-sync` "Issue 374" section landed alongside
   the local addition). `diff` the pair after every push and merge the repo-only block INTO the WSL
   skill — re-copying WSL over the repo at that point would delete upstream's content.
+- **A rejected push here is NORMAL, not a blocker — other agents commit to this repo all day.** A mirror
+  push routinely dies with `! [rejected] main -> main (fetch first)` because origin moved (seen
+  2026-12-03: 35 upstream commits landed inside one day). Finish with `git fetch origin main` →
+  `git pull --rebase origin main` → `git push` → `git rev-list --left-right --count origin/main...HEAD`
+  must read `0 0`, then re-diff the mirrored skills (rebase can merge, see the bullet above). Never
+  report "push pending/BLOCKED" off a single rejection, and never force-push.
 - **Push auth:** the remote embeds the haris-admin-capable operator PAT directly in
   `origin`'s URL, and `git push origin main` works (verified 2026-09-16: `eba3fba..67d6d25`,
   `git ls-remote origin main` == local HEAD). An earlier note claiming pushes were BLOCKED
