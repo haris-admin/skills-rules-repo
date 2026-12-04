@@ -76,6 +76,15 @@ AEST week (Sat–Fri), so anchor on the current date rather than on the supplied
   round-up from the prior year* as a top hit (e.g. a "Cheque-in … to end October" article dated 31 Oct 2025
   surfacing during an Oct 2026 window, full of 2025 deals). Always read the article's own dateline before
   reusing it — the slug/Google snippet carries no year.
+- **Matchbox re-stamps old rounds with a current month.** Clutch Glue's A$2M pre-seed (Dec 2024, Blackbird) appeared on
+  `trymatchbox.com/news` dated "1 Dec 2026". Cross-check any Matchbox/LP date against the VC's own investment note or
+  the round's original coverage before treating it as in-window.
+- **`justraised.io/all-rounds/week/<monday>` is the fastest dated country filter.** It lists AU rounds with amount,
+  stage and date in one page and catches deals Startup Daily never tags; but it mis-weights currency (Wield A$20M
+  logged as "$13.3M") and misses AU rounds on light days, so treat it as a completeness check, not the source of record.
+- **IT Brief / CFO Tech and their parent TechDay network flip AUD↔USD on the same press release** (Derive: "USD $2.7M"
+  on IT Brief, "AUD $2.7M" on CFO Tech and in the company release). Take the figure from the company release or the
+  outlet that names the currency in the body, and say so when the split is unresolved.
 - **Regtech/AML supply signal ≠ equity round.** Demand is driven by Tranche 2 AML/CTF (live 1 Jul 2026,
   ~100k entities: real estate, legal, accounting, precious metals, gaming) and shows up as vendor
   partnerships, club/enterprise signings, M&A and follow-on seed — not necessarily a fresh round.
@@ -111,7 +120,13 @@ AEST week (Sat–Fri), so anchor on the current date rather than on the supplied
 
 ## Verification status
 
-Last full run: 27 Nov 2026 (Fri cron, window 21–27 Nov). In-window sweep = Startup Daily funding RSS + main RSS
+Last full run: 4 Dec 2026 (Fri cron, window 28 Nov – 4 Dec). In-window outcome: 3 equity rounds, A$205.7M —
+Re-Leased A$183M Series C (FTV), Wield A$20M seed (Khosla), Derive A$2.7M seed (Black Nova); Exergenics→Munters
+~A$25M trade sale. No new AML/regtech equity round. Sweep used: SD funding RSS + main RSS + homepage, Overnight Success
+28 Nov issue, SmartCompany tag page, trymatchbox, justraised weekly, cfotech/fintechnews, web_search. SmartCompany's
+weekly wrap had NOT published by Fri 08:00 again — SD RSS + justraised were the inventory.
+
+Prior run: 27 Nov 2026 (Fri cron, window 21–27 Nov). In-window sweep = Startup Daily funding RSS + main RSS
 (Overnight Success `/p/<N>th-<month>-<year>`, previous Saturday's issue is current), SmartCompany tag pages,
 fintechnews.au funding, trymatchbox.com/news, leadprysm.com/news, Cut Through insights, ASX announcement search for
 regtech placements. Notes from this run: SmartCompany's weekly round-up lags — it had not published the current
