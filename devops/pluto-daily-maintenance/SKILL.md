@@ -404,6 +404,11 @@ The long tail (22 entries, ~43 KB) moved to **`references/real-fault-records.md`
 2. A skip `reason` the script does not recognise is a FAKE PASS — fixed 2026-10-22 in `amlhive_asic_sync.py`.
 3. A `monitor`-mode watch whose UPSTREAM PAGE restructures fails with `Script exited with code 2` and
 4. `5b95adcb27d4` (Blog Posts via Codex, Tue/Thu 08:00) — STANDING BLOCK, owner decision pending; do NOT
+   re-escalate. **The SAME lane block reds `31ac1948416f` (Weekly Codex Review — AML Hive, Fri 02:00) every
+   week** with `BLOCKED: origin/dev merge conflicted` / `Status: 🔴 BLOCKED — codex_pr worktree unavailable`
+   (13th consecutive week on 2026-12-04). One upstream cause — `origin/codex_pr` deleted, `origin/dev` frozen
+   since 21 Nov — and one outstanding A/B/C owner call (pending since 24 Sep). Report both ids as ONE standing
+   item; never open a second fault, never retry the merge from this tick.
 5. A paused job's stale `last_status: error` is NOT a current failure — read `enabled` before classifying.
 6. Name a failing test the cron only counted. When a test runner reports "N failed" with no names, the
 7. `044c0bc41e31` (AMLHive Daily Test Suite) — baseline backlog is 6-8 backend failures/day
