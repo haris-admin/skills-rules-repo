@@ -11,7 +11,7 @@ Smart Homes, 6 Dec 2026. Owners ran different versions (0.17.0 on one machine, 0
 ## Core Directives
 
 1. **Release gate from every released version.** Keep a populated fixture database (or a recipe that builds one) at the schema of every released version; on each release, upgrade each to the new head and fail if any existing row is lost or changed (compare checksums of the original columns). Derive the head at run time; never pin it.
-2. **A failing migration leaves the data untouched.** Run all pending migrations in one transaction and prove it with a test that injects a failure part way.
+2. **A failing migration leaves the data untouched.** Run all pending migrations in one transaction and prove it with a test that injects a failure part way. On SQLite with Python's `sqlite3` driver, schema statements run outside any transaction unless the migration environment takes over: set the driver's `isolation_level` to `None`, begin with `BEGIN IMMEDIATE` and configure Alembic with `transactional_ddl=True` (Smart Homes 008a DS.04: without it, a failure left the earlier migration committed).
 3. **Copy before migrating.** Before applying pending migrations, make a checked copy of the database (SQLite: the online backup API; compare integrity check and row counts) and refuse to migrate if the copy fails. Keep the last N copies (configurable).
 4. **Migrations are additive.** Add tables, columns, indexes and triggers. Dropping or rewriting stored data needs the owner's written decision and a data step that keeps a copy.
 5. **SQLite table rebuilds drop triggers.** Use plain `ADD COLUMN` where possible; any batch rebuild re-creates the table's triggers and a test checks they exist at head.
