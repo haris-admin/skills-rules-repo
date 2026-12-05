@@ -141,3 +141,9 @@ These are the highest-value tests in the repo and the easiest to write vacuously
   stray `cat >> /dev/null` hangs the shell). Run the SQLite and PostgreSQL lanes separately.
 - **Resuming after a usage-limit stop.** Read the stopped builder's uncommitted files first; finish
   them if intact. Resume the same agent with `SendMessage` after the limit resets.
+
+## A missing module hides which tests are already green
+
+When every test in a new file imports one module that does not exist yet, the whole file fails at import with one error: valid Red, but it tells you nothing about each test. Add an empty stub that exports the names the tests import (functions returning `null` or `""`), run again, and read each test's own failure. A test that **passes against the stub** is a guard that today's code already meets (for example "admin styles use only colour tokens"); keep it, and prove it bites with a mutant before trusting it. Replace the stub with the real module in the Green step.
+
+KynexWorks, 6 Dec 2026 (OpenSpec 09 AL-T3 to AL-T6): with a stub, 15 of 17 page tests failed on their own assertions and 2 drift guards passed at once; mutants (a raw hex colour, a web font) then showed both guards bite.
