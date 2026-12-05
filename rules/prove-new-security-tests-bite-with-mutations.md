@@ -13,6 +13,8 @@ ways and re-running the tests) showed what the green run hid:
   an added real-Postgres test;
 - two "survivors" were false alarms: the anchor text matched a docstring instead of the code, or the formatter had rewritten the anchor.
 
+**5 Dec 2026, KynexWorks admin sign-in (OpenSpec 08 AD-T3).** 42 tests passed on the first run. Three mutants: removing the per-admin cap and removing the TOTP step-consumption condition each failed a test, but letting failures inside a pause count survived: the test sent one wrong attempt during the pause, which could never start a new pause whatever the code did. Five wrong attempts during the pause made it bite.
+
 ## Rules
 
 1. **After GREEN, mutate.** Script each mutant as `(file, exact old text, new text)`: remove a check, flip a comparison, skip the
@@ -25,6 +27,7 @@ ways and re-running the tests) showed what the green run hid:
 5. **In-memory fakes cannot prove transactional behaviour.** For locks, rollbacks and uniqueness add at least one test against a real
    local database.
 6. **Treat a first-run pass as unproven**, and a test that passes before the code exists as vacuous unless it is a deliberate guard.
+7. **Not only security code.** Any suite that goes green on its first run gets at least a few targeted mutants on its key conditions (a limit, a conditional update, a "does not extend" rule). A behaviour stated as "X does not happen" needs a test input that would make X happen if the code were wrong.
 
 ## Related
 

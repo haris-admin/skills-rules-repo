@@ -26,7 +26,8 @@ record (Plane for the HandleDispute fleet).
 
 1. **Capture verbatim.** Copy the owner's words exactly in a quoted block. Add your reading below it, marked "Interpretation". Never record your
    recommendation as the owner's decision.
-2. **Check for a duplicate.** Search the backlog (titles and the linked document) before creating. If one exists, add a comment or link, do not create a
+2. **Check what exists today, then for a duplicate.** Search the code and the live behaviour for what the request already gets: the owner may not know a feature exists. Say what exists in the ticket and in the reply, and ask whether it already meets the need; if the owner's answers show it does, close the ticket with those answers. Example, 6 Dec 2026 (KynexWorks): "email the admin for every new sign-up" already existed at verification to the shared inbox; three questions turned it into a richer notice instead of a duplicate feature.
+2a. **Check for a duplicate.** Search the backlog (titles and the linked document) before creating. If one exists, add a comment or link, do not create a
    second ticket. Never delete or edit another person's ticket without asking.
 3. **Classify.** Decide: feature, NFR, defect, technical debt, decision, task, idea, review finding. Pick one primary label and add the NFR label
    (security, accessibility, reliability, availability, performance, privacy, observability, cost) where it applies.
@@ -45,8 +46,7 @@ record (Plane for the HandleDispute fleet).
 - Do not begin implementation from a backlog ticket. A backlog ticket is a claim that a need exists, nothing more.
 - Never include secrets, tokens, customer personal information or production data in a ticket.
 - Plane writes are rate limited (about 30 calls then HTTP 429): sleep 3 seconds between calls, retry after 40 seconds, send a browser-like
-  User-Agent (a default urllib agent gets Cloudflare error 1010 that looks like a bad key). Read the key from the project's git-ignored env file and
-  never print it or any fragment.
+  User-Agent (a default urllib agent gets Cloudflare error 1010 that looks like a bad key). Use only the project's tracker tool. Never write a temporary or home folder script that reads a key. If the tool cannot do the action, stop, record the gap and ask the owner. HandleDispute: `python3 -I scripts/plane_sync.py` with `--list`, `--claim ID [--agent NAME]`, `--comment ID --note`, `--move ID --to STATE --note` (writes are a dry run until `--apply`). Never print a key or any fragment.
 - A ticked task or a "done" claim is not evidence. A ticket moves to Done only with release and live verification, and a comment holding the evidence.
 - Writing style: plain Australian English, no em dashes, sentence case.
 
