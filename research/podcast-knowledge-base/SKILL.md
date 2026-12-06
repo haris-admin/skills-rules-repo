@@ -665,6 +665,21 @@ ceiling. That reference holds the chamber-router build + calibration rules, the 
 (`podcast_free_router_stagger.sh`), and the three-stores / palace CONTRACT (queue honesty, NAMED-exception
 rule, reconcile invariants). Load it before touching routing, spend, or the mempalace sync path.
 
+#### Chamber feed livelock — a stalled inbox is not a slow inbox (2026-12-06)
+
+The palace chambers (`podcast-knowledge` / `-australia` / `-projects`) are fed by the 5-minute
+`mempalace_watcher.py` (`5678a363ce3b`), which slices each input into 400-finding chunks under a
+240 s per-run budget. It does NOT persist a chunk offset: an oversized file needs more chunks than
+fit in one run, the run returns `status: failed` and writes no `.done` marker, and the next run
+starts again at chunk 1. Those first 400 findings are already in the chamber, so every retry reports
+`findings_stored=400, findings_skipped_dedup=400, findings_added=0` — no error, no progress.
+Measured 2026-12-06: `podcast-filter1-general-2026-09-29` = 3,803 findings / 10 chunks / only 3
+complete; 564 files in the inbox, 177 with no marker back to September; `podcast-knowledge` newest
+doc 2026-11-24, which tripped the health check (`0e14d2e1095f`) and the chain's `palace` leg.
+**Triage a stale chamber by `findings_added`, never by `findings_stored`** — a healthy feed adds; a
+livelocked one only re-reads. Fix = per-file chunk-offset persistence (or a per-run budget sized for
+the largest file). Do not mark files done to "unblock" the queue: that discards the unread chunks.
+
 
 ## Lenny's Podcast — Credential Integration
 

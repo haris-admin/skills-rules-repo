@@ -32,6 +32,9 @@ Full statutory-wording table, fetch playbook and citation conventions: `referenc
 - PEP: a **foreign** PEP match makes enhanced CDD **mandatory** (senior-management approval, SoF + SoW, enhanced monitoring). A **domestic or international-organisation** PEP is **risk-based**. Never merge them, and a PEP match is never an automatic refusal.
 - Do NOT reference "Part A / Part B" of AML/CTF programs — that structure was abolished (repo issue-023).
 - Enrolment: general rule within 28 days of starting a designated service; AUSTRAC's transition enrolment date was 29 July 2026. Check current AUSTRAC guidance for the reader's circumstances.
+- **Deadline ≠ enforcement date.** 29 July 2026 was the enrolment deadline; **30 September 2026 is when AUSTRAC began issuing infringement notices** to businesses that had not enrolled ($21,840 corporate / $4,368 individual, accruing daily), following s.167 information notices in August. Never describe 30 September as a deadline. That the fines are live *now* is the honest urgency hook.
+- **Never quote a percentage of unenrolled businesses.** AUSTRAC publishes enrolment **counts** and no denominator (40,630 enrolments as at 17 Sep 2026: real estate 18,350; accounting/professional 13,780; lawyers 6,580; conveyancers 1,600; jewellers 320). Any "X% non-compliant" or "59,000 of ~100,000" framing is unsupportable — size the market on the counts and their sector mix, and cite the table, not a derived percentage.
+- **Don't sell generic CDD checks.** PEXA Clear prices CDD at $40 + GST per individual transaction and from $65 + GST per business with no subscription, embedded in the CRMs and practice tools these firms already use. Copy that positions AMLHive as another screening/verification layer competes on price it cannot win; position the assurance, program and evidence work instead.
 
 ## Structure (answer-first)
 H1 + first-paragraph direct answer ("Yes, it applies to you if..."). Question-phrased H2s. Obligations as numbered lists. Practical steps. Consequences of non-compliance. One CTA + disclaimer. Articles typically 1200–1500 words.
@@ -53,6 +56,37 @@ files despite each subagent claiming a clean pass. After delegation lands:
    claims Pluto must check against primary sources.
 To get markers reliably, put the exact marker text in the delegation goal
 (e.g. 'mark any claim from medium-confidence intel with a //VERIFY: comment').
+
+## Before recommending or publishing: check the LIVE site, not the local record
+Each bundle's `meta.json` / `cms-upload-instructions.md` and the repo's own publication register
+(`assets/blog-admin-cms-publishing-instructions.md` in `amlhive1`) record a **local preparation state,
+not what is live**. Articles still marked `LOCAL_APPROVAL_REQUIRED` have repeatedly been found already
+published. Never tell the user a post is unposted, and never start a Create-post flow, without checking
+the site first:
+- **Definitive published list:** `curl -s https://amlhive.com.au/sitemap.xml`, filtered to
+  `compliance-blog/`. The blog index page and its API are paginated; the sitemap is not.
+- **Per URL:** HTTP 200 whose page carries a real `<title>` = live → **Edit only, never Create** (the slug
+  is immutable and the CMS rejects a duplicate). 404 on the expected URL = genuinely unpublished.
+- **Topic selection:** build the "already covered" list from the live sitemap, not the register — an idea
+  is only new if no published slug covers it. Weight the unenrolled-market segments (real estate vs
+  accounting/professional services) when a flagship is being chosen.
+
+## Publication gates (per article, before Create post)
+- **Approval belongs to the user, by name, for that exact article.** The admin CMS has **no draft or
+  preview state — Create post publishes immediately** and needs an authorised `AMLHIVE_ADMIN` session with
+  MFA. "Post something this week" is not approval for a specific article; prepare the bundle and ask.
+- Close every open item in `claim-register.md` / `sign-off.md` against a **primary source fetched
+  directly** (the austrac.gov.au page itself), not search-synthesis, before handing off.
+- A regulatory figure with no locatable source is **removed from the copy, not hedged into it**. Where a
+  law-firm source states a range ("can be as short as 14 days"), quote it as a range and attribute it.
+- Move `meta.json`'s `date` to the **actual publish date** when it differs from the bundle date, and
+  update the bundle's handoff table, `sign-off.md` and the register in the same pass. Re-check every
+  field against the folder's contents too: a stale line such as a hero marked "not yet generated"
+  misdirects the publisher even when the file is sitting right there.
+- The human sign-off gate stands unless the user explicitly overrides it in-session for that article —
+  record the override and any condition attached to it in the register.
+- Each article normally carries a guard test (`frontend/tests/unit/<slug>-blog.test.ts`). If the slug has
+  none, say so rather than implying one passed.
 
 ## Publication flow — IndexNow ping
 After a post is published, ping IndexNow (`https://api.indexnow.org/indexnow?url=<page>&key=<KEY>`).

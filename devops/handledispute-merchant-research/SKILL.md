@@ -86,6 +86,12 @@ Report shape and the validated example: `references/skills.md` §9.7. Payload li
   `SUCCESS`/`UNAVAILABLE`; contact `channel` `EMAIL`/`PHONE`/`WEB_FORM` and `purpose` `DISPUTE`/`SIGNUP`. 15 coverage rows
   (5 areas × 3 candidates) accepted. A stored report returns `report_id`, `version`, `attempt`, `storage_status
   STORED`, `readiness READY_FOR_REVIEW`, `job_state IN_PROGRESS`.
+- **`AMBIGUOUS` is accepted as a report `outcome`** (5 Dec 2026, 6 candidates / 30 coverage rows stored, `201`), and
+  `disposition` `UNRESOLVED` is accepted alongside `INVESTIGATE`/`RULED_OUT`.
+- **A missing required root field fails as an anonymous 422.** Omitting `started_at` and `completed_at` (both present in
+  the §9.7 example) returned `422 REPORT_INVALID` with exactly two findings `{"rule":"schema.required","field":"",
+  "position":0}` — no field names, one finding per missing key. Diff the report's top-level keys against §9.7 before
+  sending; do not read an empty `field` as a schema bug or start guessing at nested additions.
 - **`attempt` in the report response is the job's attempt number, not yours.** A job can sit on `attempt: 3` while your
   first report stores fine — never infer that you retried, and never call `/fail` assuming a retry is still available.
 - **File-driven lease holder is a compliant way to spread research across tool calls.** One background process claims,
