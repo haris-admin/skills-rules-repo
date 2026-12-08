@@ -111,6 +111,12 @@ the fix rather than assuming.
   public page (`/events/details/...` and the like) carries the same body with no auth. Search the exact resolved
   title to find it. Escalate to credentials only when no public canonical exists, and never store a third party's
   identity credentials to read one page.
+- **A tracking wrapper is not a dead link.** Campaign/email CTAs sit behind the sender's JS click-tracker:
+  `curl -L` returns the wrapper URL with `text/html` and no `Location` header, which reads as broken while
+  the asset is fine. Pull the JS-computed destination (`var targetURL = "https://…"`), flip its bot verdict
+  `_jss=-2` → `_jss=1`, add benign fingerprint params, then read `%{url_effective}`. This is also the only
+  route to ids of unlisted media, which channel listings and search can never show. Recipe:
+  `references/tracking-link-resolution.md`.
 - **Verify "today" against the machine, not the session context.** Before any time-sensitive claim — an event is
   upcoming versus already held, a deadline is close, a reporting window is open — run `date`. The date carried in
   the session context can lag the real clock, and being wrong flips "it's live right now, join" into "it's on next
@@ -228,6 +234,8 @@ expired silently is the common cause.
   of queries (or CLI args), saves the aggregate JSON, and reports the credit balance.
 - `references/alexandria-catalogue.md` — the observed provider map by vertical, the execution shape, and
   the option-name quirks worth knowing before a first call.
+- `references/tracking-link-resolution.md` — extracting real asset URLs (unlisted video ids, deck PDFs)
+  from a marketing/email tracking wrapper, and why `curl -L` on the wrapper looks like a dead link.
 - `references/au-entity-enrichment.md` — state-by-state matrix of Australian licence registers (what each
   publishes, and whether phone/email exist at all), the NSW API shape, the boutique-vs-enterprise
   classifier, the aggregator trap in search-driven discovery, and the pre-delivery audit checks.

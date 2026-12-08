@@ -120,6 +120,14 @@ Combines vector similarity + full-text search + optional AU relevance filter.
   - **`/tmp/podcast_venv` also disappears through systemd-tmpfiles, not only reboots** (found gone 19 Nov 2026 with no reboot). The durable pair now lives on the Hermes venv: `~/.hermes/venv/bin/yt-dlp` (2026.10.26) and `youtube_transcript_api` on the same interpreter. Use those for one-off work instead of rebuilding /tmp every time.
   - **One-off video that is not in the KB:** `python3 ~/.hermes/scripts/fetch_one_transcript.py --video <ID> --out <path>` — tries English, then any track, then translates an available track to English, and exits 3 on a block so "no transcript" is never confused with thin data.
   - **UNLISTED videos cannot be enumerated.** Channel uploads, all channel playlists and `ytsearch` miss them completely; a session-5-style video reports `availability: unlisted` from yt-dlp metadata. Do not burn turns searching for siblings — the link has to be handed over (usually from program/cohort emails). Report "unlisted, needs the link" rather than "not found".
+  - **Turn a program email into ids before anything else.** The CTA links in those emails are JS click-wrappers (the sender's tracker), so `curl -L` on them reports the wrapper as the final URL and looks like a dead link. Resolve the whole series first — every video *and* every deck PDF — into a `label → url` JSON, then work from that map. Recipe: skill `devops/web-data-acquisition` -> `references/tracking-link-resolution.md`. A series email carries ~2 links per session; check the count matches 2N before starting.
+  - **Clean the VTT before you read it.** YouTube's auto-caption VTT is a rolling transcript: each cue
+    repeats the tail of the one before, so a naive line-join triples the text and inflates word counts.
+    Drop timestamps/headers, then drop a cue when it equals the previous one or the previous one ends with
+    it (`out[-1].endswith(t)`). Keep the timestamped copy as well — it is what lets a brief cite `[hh:mm:ss]`
+    — and expect captions to spell numbers out ("nine different staging environments"), which breaks
+    exact-string quote matching downstream.
+  - **Try the captions BEFORE the audio+whisper path on every new asset.** `--write-auto-subs --sub-langs "en.*" --sub-format vtt --skip-download` returns an hour of talk in seconds when it is not rate-limited, and an unlisted upload still has auto-captions. Only fall back to audio + whisper on 429/empty — and treat that as "blocked right now", never as "no transcript".
   - For a series, the batch path is `~/.hermes/scripts/baa_masterclass_add.py --video <ID> --session <N> --title "<title>"`, which transcribes and creates the Notion page in one command.
   - **A one-off talk the user hands over is filed in THREE stores, not one** — vault brief + raw transcript, Notion page, Honcho session — and each store is read back before success is reported. Procedure, frontmatter contract, and the cheap way to analyse 100k chars of captions: `references/single-talk-intake.md`.
   - Rebuild if missing: `python3 -m venv /tmp/podcast_venv && /tmp/podcast_venv/bin/pip install yt-dlp youtube-transcript-api psycopg2-binary`
@@ -819,7 +827,9 @@ The YouTube Data API v3 wrapper (`scripts/youtube_api_wrapper.py`) is **live wit
 - **Results (June 9, 2026):** 339/372 AI Engineer episodes ingested. 33 failed (download timeouts on very long episodes >2 hours).
 - **Progress tracking:** `/tmp/aie_progress.json` — resume-safe, saves after each episode.
 
-- **Blocked methods (don't waste time retrying these):**
+- **Methods that FAIL while an IP block is active — re-test, do not permanently avoid:** the block is
+time-boxed, so these are symptoms of the window, not dead ends. If auto-captions 429, wait and retry
+later in the day rather than concluding the endpoint is unusable forever.
   - `youtube-transcript-api`: returns "YouTube is blocking requests from your IP"
   - `yt-dlp --write-auto-subs`: HTTP Error 429: Too Many Requests  
   - `yt-dlp` with `--extractor-args "youtube:player_client=android"`: HTTP Error 429
