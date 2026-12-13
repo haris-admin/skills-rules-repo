@@ -13,10 +13,12 @@ What it checks
                    days left, issuer, SAN coverage of the hostname actually requested.
   3. HTTP          status, latency, content-type, HSTS, x-content-type-options.
   4. HTTPS enforced  plain http:// must 301/308 to https (no plaintext service).
+                   Measured without following redirects — urllib's default follow
+                   turns a correct 301 into a false "PLAINTEXT SERVED 200".
   5. API depth     `/` advertises status+version; `/health` must report
-                   status=healthy, database=ok, environment=production, debug=false,
-                   and the dependency block (clamav / email / sms).
-  6. Hygiene       public /docs in production, unknown edge/proxy headers.
+                   status=healthy, database=ok, and matching versions (OpenSpec 63a:
+                   environment / debug / dependencies are not on the public payload).
+  6. Hygiene       public /docs in production, missing HSTS, plain-HTTP non-redirect.
 
 Modes
   (default)   silent when everything passes — prints ONLY a problem block.
@@ -100,11 +102,23 @@ def probe_tls(host: str) -> dict:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
 
-def probe_http(url: str, timeout: int = 15) -> dict:
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Stop at the first hop so a 301 to https is not mistaken for a 200 body."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        return None
+
+
+def probe_http(url: str, timeout: int = 15, *, follow_redirects: bool = True) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     t0 = time.time()
+    opener = (
+        urllib.request.build_opener()
+        if follow_redirects
+        else urllib.request.build_opener(_NoRedirect)
+    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             body = r.read(6000).decode("utf-8", "replace")
             return {
                 "ok": True, "code": r.status, "ms": int((time.time() - t0) * 1000),
@@ -118,17 +132,22 @@ def probe_http(url: str, timeout: int = 15) -> dict:
                 "body": body,
             }
     except urllib.error.HTTPError as exc:
-        return {"ok": False, "code": exc.code, "ms": int((time.time() - t0) * 1000),
-                "ctype": (exc.headers.get("content-type") or "").split(";")[0] if exc.headers else "",
-                "hsts": exc.headers.get("strict-transport-security") if exc.headers else None,
-                "body": ""}
+        return {
+            "ok": False,
+            "code": exc.code,
+            "ms": int((time.time() - t0) * 1000),
+            "ctype": (exc.headers.get("content-type") or "").split(";")[0] if exc.headers else "",
+            "hsts": exc.headers.get("strict-transport-security") if exc.headers else None,
+            "location": exc.headers.get("location") if exc.headers else None,
+            "body": "",
+        }
     except Exception as exc:
         return {"ok": False, "code": None, "error": f"{type(exc).__name__}: {exc}"[:200], "body": ""}
 
 
 def probe_plain_http(host: str) -> dict:
-    """HTTPS must be enforced: plain http should 301/308 to https."""
-    return probe_http(f"http://{host}/")
+    """HTTPS must be enforced: plain http should 301/308 to https (do not follow)."""
+    return probe_http(f"http://{host}/", follow_redirects=False)
 
 
 def api_depth(api_root: dict, api_health: dict) -> dict:
