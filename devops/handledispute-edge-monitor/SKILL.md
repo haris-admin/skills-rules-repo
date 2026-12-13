@@ -37,14 +37,16 @@ Per run (all read-only, no credentials, public path only):
 2. **TLS** — chain verify (default CA store), protocol + cipher, notBefore/notAfter, days
    left, issuer, and **SAN actually covers the requested hostname**.
 3. **HTTP** — status, latency, content-type, HSTS, `x-content-type-options`.
-4. **HTTPS enforcement** — `http://handledispute.com.au/` must 301/308 to `https://`;
-   returning 200 is a 🔴 (plaintext served), any refusal (4xx at the edge) is a digest note.
-5. **API depth** — `GET /` must report `status=online` + `version`; `GET /health` must report
-   `status=healthy`, `database=ok`, `environment=production`, `debug=false`, and root/health
-   versions must match. Dependency block (`clamav`, `email_provider`, `sms_provider`) is
-   surfaced as a standing note, never as an outage.
+4. **HTTPS enforcement** — `http://handledispute.com.au/` must 301/308 to `https://`
+   (measured **without** following redirects; following turns a correct 301 into a false
+   "PLAINTEXT SERVED 200"). Returning 200 on the first hop is a 🔴; any refusal (4xx at
+   the edge) is a digest note.
+5. **API depth** — `GET /` must report `status=online` + `version`; `GET /health` must
+   report `status=healthy`, `database=ok`, and matching versions. OpenSpec 63a removed
+   `environment`, `debug` and `dependencies` from the public payload — absence is not an
+   outage. If those fields reappear and disagree with production expectations, alert.
 6. **Hygiene notes** (digest only): missing HSTS, public `/docs` in production, plain-HTTP
-   non-redirect, mock email provider, unconfigured SMS, ClamAV not approved.
+   non-redirect. Provider/ClamAV notes only when `/health` still publishes `dependencies`.
 
 ## Commands
 
@@ -87,16 +89,15 @@ Both deliver to the Handle-dispute Telegram group (origin).
 - HSTS and Always Use HTTPS are **Cloudflare dashboard** settings (SSL/TLS → Edge Certificates),
   not origin config: proxied responses are stamped at the edge, so changing nginx does nothing.
 
-## Standing findings at first run (2026-11-03)
+## Standing findings (re-checked 2026-12-13)
 
-- ✅ TLS 1.3, valid chain, 87 days left on all three hostnames (shared wildcard).
-- ✅ API v0.240.21, `environment=production`, `debug=false`, `database=ok`, `/docs` not public.
+- ✅ TLS 1.3, valid chain, ~47 days left on all three hostnames (shared YE1 wildcard → 2027-01-29).
+- ✅ API v0.286.01, `/health` healthy + `database=ok` (minimal public payload per 63a), `/docs` not public.
+- ✅ `http://handledispute.com.au` **301** → `https://` (first hop; do not follow redirects in the probe).
 - 🟡 No `Strict-Transport-Security` on any hostname → enable HSTS in Cloudflare (with
   `includeSubDomains`; start with a short max-age, e.g. 300 s, before 1 year).
-- 🟡 `http://handledispute.com.au` answers **400** instead of redirecting → enable
-  **Always Use HTTPS**.
-- 🟡 `email_provider=mock` and `sms_provider=not_configured` in production; `clamav=pending_approval`.
-  Real cardholder notifications are therefore not being sent — config, not an outage.
+- Note: older monitors that followed redirects falsely reported "PLAINTEXT SERVED 200"; older
+  monitors that required `environment`/`debug` on public `/health` falsely alerted after 63a.
 
 ## Adding a host
 
