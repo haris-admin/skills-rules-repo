@@ -13,8 +13,8 @@ component of a repository to the real directories and files that implement it. E
 claimed path is verified to exist by a script with an exit code, not by a promise in a
 prompt.
 
-**Guiding principle — Paths or it does not exist.** The protocol that consumers follow
-is `team:architecture.md`. This file is the producer.
+**Guiding principle — Paths or it does not exist.** That principle is a standing rule of this
+repo (`rules/paths-or-it-does-not-exist.md`); this file is the producer that enforces it.
 
 ## What this skill is for, and what it is not for
 
@@ -23,7 +23,8 @@ stopped being true.
 
 It is not a design tool. The index is **reverse-only** — it describes code that exists
 on disk at a known commit. There is no mode for specifying a system that has not been
-built, because the central check is that every path resolves. 
+built, because the central check is that every path resolves.
+
 It is not a codebase-mapping tool either, and it should not act like one. If a repository map
 already exists (`.arch/INDEX.md`, `docs/architecture*`, a `doc/` architecture note), read it and skip
 crawling entirely. Crawling a repository that has already been mapped is the exact waste this skill
@@ -73,8 +74,8 @@ remove.
 
 **Step 4 — write the derived artifacts,** using `templates/`. Write
 `.arch/ARCH-EVIDENCE.md` capturing the command, the exit code, and the per-check table.
-Write `.arch/INDEX.md` for humans. Emit the Mermaid `C4Container` source and render it
-through `design:mermaid` (beautiful-mermaid), never the standard Mermaid CDN.
+Write `.arch/INDEX.md` for humans. Emit the Mermaid `C4Container` source and render it with our own diagram tooling
+(`architecture-diagram`), never by pasting into an online renderer.
 
 **Step 5 — advance the pin.** Write `git rev-parse HEAD` to `.arch/pinned-commit`
 **only after the validator has exited zero.** A failed run leaves the previous pin
@@ -113,7 +114,7 @@ Never preserve a component whose code is gone. See the deletion-first rule in
 ### `check`
 
 Runs the validator alone and writes `.arch/ARCH-EVIDENCE.md`. Makes no model calls and
-never writes `index.json`. This is what `/team verify` and `/team ship` call.
+never writes `index.json`. This is the form a pre-push gate or a CI verify step calls.
 
 ## Artifacts
 
@@ -127,7 +128,7 @@ never writes `index.json`. This is what `/team verify` and `/team ship` call.
 | `.arch/DRIFT.json` | No | Derived scratch; gitignored. |
 
 `.arch/` is committed deliberately. An untracked file cannot be diffed across runs, does
-not exist in the clean checkout that `/team ship` verifies from, and would be silently
+not exist in the clean checkout that a pre-push gate verifies from, and would be silently
 erased by `git clean`, reverting every consumer to a degraded path without saying so.
 
 ## Scope limits, stated plainly
@@ -136,8 +137,7 @@ erased by `git clean`, reverting every consumer to a degraded path without sayin
 to end, or violates a declared boundary entirely inside already-claimed paths returns
 `NO DRIFT`. Every artifact carries these words, and no consumer may drop them.
 
-**Currency is caller-enforced.** No script compares the pin to HEAD; the caller does,
-per `team:architecture.md` step 2. An index behind HEAD is `STALE`, and claims resting
+**Currency is caller-enforced.** No script compares the pin to HEAD; the caller must. An index behind HEAD is `STALE`, and claims resting
 on it are `UNVERIFIED` rather than clean.
 
 **The read budget is not enforced.** There is no transcript API and no way to count a
