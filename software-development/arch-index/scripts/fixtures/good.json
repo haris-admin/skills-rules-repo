@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "pinnedCommit": "0000000000000000000000000000000000000000",
+  "generatedAt": "2026-07-31T19:00:00Z",
+  "source": "fixture",
+  "ecosystem": {
+    "manifest": null,
+    "languages": [
+      "markdown",
+      "python",
+      "shell"
+    ],
+    "framework": null,
+    "treeDepthUsed": 3,
+    "treeTruncated": false
+  },
+  "components": [
+    {
+      "id": "skill-library",
+      "title": "Skill Library",
+      "purpose": "Delivers reusable agent capabilities as self-contained skill directories, each carrying a SKILL.md with YAML frontmatter plus optional references, scripts, assets and templates.",
+      "connections": [
+        "rules-library",
+        "repo-tooling"
+      ],
+      "codeOwnership": {
+        "primary": {
+          "directories": [
+            "skills",
+            "software-development",
+            "devops",
+            "research",
+            "productivity",
+            "autonomous-ai-agents"
+          ],
+          "files": [],
+          "rationale": "The category directories hold the Hermes-native skills and the flat skills/ tree holds the cross-tool pack."
+        }
+      }
+    },
+    {
+      "id": "rules-library",
+      "title": "Standing Rules",
+      "purpose": "Delivers constraints that every agent applies regardless of task, as plain markdown files whose H1 and summary form the catalog entry.",
+      "connections": [
+        "skill-library",
+        "repo-tooling"
+      ],
+      "codeOwnership": {
+        "primary": {
+          "directories": [
+            "rules"
+          ],
+          "files": [],
+          "rationale": "One file per rule, no frontmatter, validated by stem naming."
+        }
+      }
+    },
+    {
+      "id": "repo-tooling",
+      "title": "Validation and Catalog Tooling",
+      "purpose": "Enforces the repository contract through a validator, a catalog generator and an import helper, all run before any push.",
+      "connections": [
+        "skill-library",
+        "rules-library",
+        "templates"
+      ],
+      "codeOwnership": {
+        "primary": {
+          "directories": [
+            "scripts"
+          ],
+          "files": [],
+          "rationale": "validate.py, generate_catalog.py and import_skill_or_rule.py are the gates."
+        }
+      }
+    },
+    {
+      "id": "templates",
+      "title": "Skill Authoring Support",
+      "purpose": "Supports authoring of new capabilities by providing canonical skeletons that new artefacts are copied from, so naming and structure stay uniform.",
+      "connections": [
+        "repo-tooling"
+      ],
+      "codeOwnership": {
+        "primary": {
+          "directories": [
+            "templates"
+          ],
+          "files": [],
+          "rationale": "Template material consumed by the import helper."
+        }
+      }
+    }
+  ],
+  "connectionLabels": {
+    "skill-library-to-rules-library": "Constraint layer for capabilities",
+    "skill-library-to-repo-tooling": "Catalog and validation",
+    "rules-library-to-repo-tooling": "Catalog and validation",
+    "templates-to-repo-tooling": "Scaffold source"
+  },
+  "notes": "Fixture adapted to the haris-admin/skills-rules-repo layout. Structural index only; C4-Container altitude; not work-assignment boundaries."
+}
